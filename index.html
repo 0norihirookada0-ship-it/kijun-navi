@@ -58,7 +58,13 @@ button{font:inherit;color:inherit}
 #nClose{margin-left:auto;flex:none;white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px}
 #navCard > div{margin-right:auto}
 #nAr{flex:none;white-space:nowrap;border:0;background:var(--accent);color:#1d1500;font-weight:800;border-radius:8px;padding:8px 10px}
-#nAr + #nClose{margin-left:0}
+#navCard .navBtns{display:flex;flex-direction:column;gap:6px;flex:none;margin-right:0}
+#navCard .navBtns button{margin:0;min-width:84px;text-align:center}
+#nDist{white-space:nowrap}
+#navCard > div:not(.navBtns) > div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nInfo{white-space:normal!important}
+@media (max-width:380px){#nArrow{width:34px;height:34px}#nDist{font-size:20px}#navCard{gap:6px;padding:8px}#navCard .navBtns button{min-width:62px;padding:6px 6px;font-size:13px}}
+#navCard > div:not(.navBtns){flex:1 1 auto;overflow:hidden}
 #navCard > div{min-width:0}
 /* 右下: 現在地・カメラ */
 #fabs{position:fixed;right:10px;z-index:1000;bottom:calc(var(--barH) + env(safe-area-inset-bottom,0px) + 10px);display:grid;gap:10px}
@@ -386,7 +392,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 </div>
   </div>
   <button id="opSkip" type="button">とばす</button>
-  <div id="opFoot">v0.4.22 試験中 ・ 株式会社ネクサス</div>
+  <div id="opFoot">v0.4.23 試験中 ・ 株式会社ネクサス</div>
 </div>
 <script>
   (function () {
@@ -434,7 +440,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 <!-- 点検画面(案C 点検つき型。2026-11-23 社長決定)。開くたびに 4 項目を点検し、駄目な所は理由と直し方を出す。全部そろえば自動で地図へ -->
 <div id="splash">
   <div class="sp-head">
-    <div><div class="sp-ttl">ECP基準点ナビ</div><div class="sp-ver" id="spVer">v0.4.22 試験中 ・ 株式会社ネクサス</div></div>
+    <div><div class="sp-ttl">ECP基準点ナビ</div><div class="sp-ver" id="spVer">v0.4.23 試験中 ・ 株式会社ネクサス</div></div>
   </div>
   <div class="sp-cat"><img class="catHead" src="img/cat_head.png" alt="" style="width:64px;height:64px"><span id="spCatMsg">準備しています…</span></div>
   <ul class="sp-list">
@@ -486,8 +492,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
     <div id="nDist">--- m</div>
     <div id="nInfo"></div>
   </div>
-  <button id="nAr" type="button">📷 AR</button>
-  <button id="nClose" type="button">やめる</button>
+  <div class="navBtns"><button id="nAr" type="button">📷 AR</button><button id="nClose" type="button">やめる</button></div>
 </div>
 
 <div id="measCard" hidden>
@@ -659,8 +664,8 @@ function main() {
    iPhone の向き(コンパス)の許可・地図の部品をアプリと一緒に置く・タイル保存に上限。
    座標変換(latlon2xy・xy2latlon)と現地合わせ(alignPoints・calApply)の式は v0.1 のまま(検算済み)。
    ============================================================ */
-const VERSION = 'v0.4.22(2026-11-28)試験中';
-window.__knVer = 'v0.4.22';
+const VERSION = 'v0.4.23(2026-11-28)試験中';
+window.__knVer = 'v0.4.23';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1535,9 +1540,43 @@ function spGeo(state, html) {
   chk('chkGeo', state, html.replace(/<b>(.*?)<\/b>/, '<b>$1</b><br>'));
   maybeAutoClose();
 }
+/* ---------- GPS の平均化 ----------
+   止まっている間は、直近 30 秒の値を「精度の 2 乗の逆数」の重みで平均する。
+   - 精度が 15m より悪く、たまっている中の一番良い値の 2 倍より悪い値は捨てる
+   - 速さが 0.5m/秒を超えた、または平均から「精度の 1.5 倍(4m 以上)」より離れた値が 2 回続いたら、歩き出したとみて平均をやめる
+     (1 回だけ離れた値は入れない)
+   - 見込みの精度は、たまった値の精度の中央値を √(回数) で割る。ただし 4 回分(半分)までしか良くしない
+     (GPS のずれは続けて同じ向きに出やすく、回数を増やしても、それほどは良くならないため) */
+const AVG_WIN = 30000, AVG_DROP = 15;
+let avgBuf = [], avgInfo = { n: 0, raw: null }, avgFar = 0;
+function avgFix(lat, lon, acc, speed, t) {
+  const now = Date.now();
+  avgBuf = avgBuf.filter(f => now - f.t <= AVG_WIN);
+  const best = avgBuf.length ? Math.min(...avgBuf.map(f => f.acc)) : Infinity;
+  if (avgBuf.length && acc > AVG_DROP && acc > best * 2) return avgResult(acc); // 悪い値は捨てる
+  if (avgBuf.length) {
+    const a = avgResult(acc);
+    const dN = (lat - a.lat) * 111320, dE = (lon - a.lon) * 111320 * Math.cos(lat * Math.PI / 180);
+    const far = Math.hypot(dN, dE) > Math.max(4, acc * 1.5);
+    avgFar = far ? avgFar + 1 : 0;
+    if ((Number.isFinite(speed) && speed > 0.5) || avgFar >= 2) { avgBuf = avgBuf.slice(-1); avgFar = 0; } // 歩き出した(離れた値が 2 回続いた)
+    else if (far) return avgResult(acc); // 1 回だけ離れた値は、様子見で入れない
+  }
+  if (!avgBuf.length || avgBuf[avgBuf.length - 1].ts !== t) avgBuf.push({ lat, lon, acc: Math.max(acc, 0.5), t: now, ts: t });
+  return avgResult(acc);
+}
+function avgResult(raw) {
+  let w = 0, la = 0, lo = 0;
+  for (const f of avgBuf) { const k = 1 / (f.acc * f.acc); w += k; la += f.lat * k; lo += f.lon * k; }
+  const n = avgBuf.length, accs = avgBuf.map(f => f.acc).sort((a, b) => a - b), med = accs[Math.floor(n / 2)];
+  const acc = n >= 3 ? med / Math.sqrt(Math.min(n, 4)) : Math.min(...accs);
+  return { lat: la / w, lon: lo / w, acc, n, raw };
+}
 function onPos(pos) {
   const c = pos.coords;
-  curLL = { lat: c.latitude, lon: c.longitude }; curAcc = c.accuracy; curAlt = c.altitude;
+  const av = avgFix(c.latitude, c.longitude, c.accuracy, c.speed, pos.timestamp);
+  avgInfo = { n: av.n, raw: c.accuracy };
+  curLL = { lat: av.lat, lon: av.lon }; curAcc = av.acc; curAlt = c.altitude;
   if (Number.isFinite(c.heading) && (c.speed ?? 0) > 0.7) gpsHeading = c.heading;
   showGeoMsg('');
   const first = !gotFirstFix; gotFirstFix = true;
@@ -1573,7 +1612,7 @@ function updateGeoView() {
   $('#vL').textContent = fmtDMS(curLL.lon);
   $('#vH').textContent = Number.isFinite(curAlt) ? `${curAlt.toFixed(1)}m` : '---';
   const acc = $('#vAcc');
-  acc.textContent = `精度 ±${curAcc < 10 ? curAcc.toFixed(1) : Math.round(curAcc)}m`;
+  acc.textContent = `精度 ±${curAcc < 10 ? curAcc.toFixed(1) : Math.round(curAcc)}m${avgInfo.n >= 3 ? `(平均 ${avgInfo.n} 回)` : ''}`;
   acc.className = 'acc ' + (curAcc <= 5 ? 'good' : curAcc <= 30 ? 'mid' : 'bad');
   $('#vState').textContent = calTransform ? '現地合わせ済み' : (curAcc > 100 ? (isIOS ? '粗い位置です(「正確な位置情報」がオフかも)' : '粗い位置です(屋外で待つ)') : '');
   if (!map.hasLayer(curMarker)) { curMarker.addTo(map); accCircle.addTo(map); }
@@ -1660,6 +1699,8 @@ function bearingDeg(from, to) { // 北=X・東=Y。北から時計回り
   return (Math.atan2(to.Y - from.Y, to.X - from.X) * 180 / Math.PI + 360) % 360;
 }
 let navAz = null;
+// 距離の書き方。10m 未満は cm まで、1,000m 以上は km
+function fmtDist(d) { return d < 10 ? `${d.toFixed(2)} m` : d < 1000 ? `${d.toFixed(1)} m` : `${(d / 1000).toFixed(2)} km`; }
 function updateNav() {
   const p = points[selectedIdx];
   if (!p) { $('#navCard').hidden = true; navLine.setLatLngs([]); navAz = null; return; }
@@ -1672,7 +1713,7 @@ function updateNav() {
   } else {
     const d = Math.hypot(p.X - xy.X, p.Y - xy.Y);
     navAz = bearingDeg(xy, p);
-    $('#nDist').textContent = d < 10 ? `${d.toFixed(2)} m` : `${d.toFixed(1)} m`;
+    $('#nDist').textContent = fmtDist(d);
     const err = calTransform ? `現地合わせ後・見込み ±${Math.max(1, Math.round(calTransform.maxDh * 100))}cm` : `GPS だけ・見込み ±${Math.round(curAcc || 10)}m`;
     const arrived = d < 2;
     $('#navCard').classList.toggle('arrived', arrived);
@@ -1702,7 +1743,7 @@ $('#nClose').addEventListener('click', () => { selectedIdx = -1; saveSel(); draw
 /* ---------- チュートリアル(黒猫が 1 つずつ指して教える。2026-11-23 社長「チュートリアル作成」) ---------- */
 const TUT = [
   { t: 'ぼくが使い方を教えるよ!', s: '大事なのは 6 つだけ。「次へ」で進んでね。' },
-  { el: '#top .coord', t: '上の帯は、いまいる所の座標', s: 'X・Y が大きく出るよ。緑の「精度 ±○m」が小さいほど正確。' },
+  { el: '#top .coord', t: '上の帯は、いまいる所の座標', s: 'X・Y が大きく出るよ。緑の「精度 ±○m」が小さいほど正確。止まっていると GPS を平均して、精度が少し良くなるよ(点の近くでは 20〜30 秒立ち止まってね)。' },
   { el: '#bPts', t: 'まず「基準点」を押して、点を読み込もう', s: '現場の点のファイル(CSV・SIMA)を選ぶよ。LINE で届いたファイルは、先に「ファイル」(iPhone)・「ダウンロード」(Android)に保存してね。' },
   { el: '.ptTri', t: 'オレンジの三角(基準点)を押すと案内開始', s: '下に矢印と距離が出るよ。矢印の方へ歩いて、2m まで近づいたら、ぼくが「着いた!」と知らせるよ。' },
   { el: '#btnCam', t: '📷 カメラで AR 案内', s: '点を押してから、案内のカードの「📷 AR」か、このカメラのボタンを押すと、カメラの映像の上に目的の点の旗が立つよ。スマホを立てて前に向けてね。画面の外なら「◀ 左へ」「右へ ▶」、2m まで近づくと足元に緑の輪が出るよ。' },
@@ -1958,7 +1999,7 @@ function arRender() {
   const p = points[selectedIdx], xy = correctedXY();
   if (!p || !xy) { hide(); ring.style.display = 'none'; hint.textContent = '現在地を待っています'; return; }
   const d = Math.hypot(p.X - xy.X, p.Y - xy.Y), az = bearingDeg(xy, p);
-  const ds = d < 10 ? `${d.toFixed(2)} m` : `${d.toFixed(1)} m`;
+  const ds = fmtDist(d);
   ring.style.display = d < 2 ? 'block' : 'none';
   const cam = arCamDir();
   if (!cam || cam.az == null) {
