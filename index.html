@@ -386,7 +386,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 </div>
   </div>
   <button id="opSkip" type="button">とばす</button>
-  <div id="opFoot">v0.4.21 試験中 ・ 株式会社ネクサス</div>
+  <div id="opFoot">v0.4.22 試験中 ・ 株式会社ネクサス</div>
 </div>
 <script>
   (function () {
@@ -434,7 +434,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 <!-- 点検画面(案C 点検つき型。2026-11-23 社長決定)。開くたびに 4 項目を点検し、駄目な所は理由と直し方を出す。全部そろえば自動で地図へ -->
 <div id="splash">
   <div class="sp-head">
-    <div><div class="sp-ttl">ECP基準点ナビ</div><div class="sp-ver" id="spVer">v0.4.21 試験中 ・ 株式会社ネクサス</div></div>
+    <div><div class="sp-ttl">ECP基準点ナビ</div><div class="sp-ver" id="spVer">v0.4.22 試験中 ・ 株式会社ネクサス</div></div>
   </div>
   <div class="sp-cat"><img class="catHead" src="img/cat_head.png" alt="" style="width:64px;height:64px"><span id="spCatMsg">準備しています…</span></div>
   <ul class="sp-list">
@@ -659,8 +659,8 @@ function main() {
    iPhone の向き(コンパス)の許可・地図の部品をアプリと一緒に置く・タイル保存に上限。
    座標変換(latlon2xy・xy2latlon)と現地合わせ(alignPoints・calApply)の式は v0.1 のまま(検算済み)。
    ============================================================ */
-const VERSION = 'v0.4.21(2026-11-28)試験中';
-window.__knVer = 'v0.4.21';
+const VERSION = 'v0.4.22(2026-11-28)試験中';
+window.__knVer = 'v0.4.22';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -919,7 +919,18 @@ function parseCsvSima(text) {
   }
   return out;
 }
+const PT_IDB = 5000; // これより多い点は IndexedDB に保存する(localStorage は 5MB までで、書くのも遅い)
+let ptsGen = 0; // 点を入れ替えた回数。起動時に IndexedDB から読む間に別の点が入ったら、古い方を捨てる
+function saveSel() { try { localStorage.setItem('kn.sel', String(selectedIdx)); } catch {} }
 function savePoints() {
+  ptsGen++;
+  if (points.length > PT_IDB) {
+    try { localStorage.removeItem('kn.points'); localStorage.setItem('kn.ptsIdb', '1'); } catch {}
+    const snap = points;
+    setTimeout(() => idbPut('points', snap).catch(() => msg('#ptsMsg', `点が ${snap.length.toLocaleString()} 点と多く、スマホに覚えておけません。いまは使えますが、開き直したらもう一度読み込んでください。`, 'bad')), 50);
+    saveSel(); return;
+  }
+  try { if (localStorage.getItem('kn.ptsIdb')) { localStorage.removeItem('kn.ptsIdb'); idbDel('points').catch(() => {}); } } catch {}
   try { localStorage.setItem('kn.points', JSON.stringify(points)); }
   catch { try { localStorage.removeItem('kn.points'); } catch {} msg('#ptsMsg', `点が ${points.length.toLocaleString()} 点と多く、スマホに覚えておけません。いまは使えますが、開き直したらもう一度読み込んでください。`, 'bad'); }
   localStorage.setItem('kn.sel', String(selectedIdx));
@@ -965,7 +976,7 @@ function renderPoints() {
 let ptFindTimer = 0;
 $('#ptFind').addEventListener('input', () => { clearTimeout(ptFindTimer); ptFindTimer = setTimeout(renderPoints, 200); });
 function selectTarget(i, close) {
-  selectedIdx = i; savePoints(); renderPoints(); drawPoints(); updateNav();
+  selectedIdx = i; saveSel(); renderPoints(); drawPoints(); updateNav();
   if (close) showSheet(null);
   const p = points[i]; if (!p) return;
   const ll = xy2latlon(p.X, p.Y, zoneNo());
@@ -996,10 +1007,11 @@ function drawPoints() {
   const many = vis.length > 150;
   if (vis.length > PT_TRI_MAX) {
     // 画面で 6 画素より近い点は 1 つにまとめる(拡大すると全部出る)
-    const seen = new Set();
+    const seen = new Set(), sz = map.getSize();
+    const cell = Math.max(6, Math.sqrt(sz.x * sz.y / 1500)); // 丸は画面に 1,500 個まで
     for (const i of vis) {
       if (i === selectedIdx) continue;
-      const cp = map.latLngToContainerPoint(lls[i]), key = Math.round(cp.x / 6) + ',' + Math.round(cp.y / 6);
+      const cp = map.latLngToContainerPoint(lls[i]), key = Math.round(cp.x / cell) + ',' + Math.round(cp.y / cell);
       if (seen.has(key)) continue; seen.add(key);
       const m = L.circleMarker(lls[i], { renderer: ptCanvas, radius: 4, color: '#17324e', weight: 1, fillColor: '#e8a300', fillOpacity: 1 });
       m.on('click', () => { if (measuring) addMeasurePoint(ptToMeas(i)); else selectTarget(i, false); });
@@ -1685,14 +1697,15 @@ function updateNavArrow() {
 }
 $('#emptyGo').addEventListener('click', () => showSheet('pts'));
 $('#nAr').addEventListener('click', () => $('#btnCam').click());
-$('#nClose').addEventListener('click', () => { selectedIdx = -1; savePoints(); drawPoints(); renderPoints(); updateNav(); });
+$('#nClose').addEventListener('click', () => { selectedIdx = -1; saveSel(); drawPoints(); renderPoints(); updateNav(); });
 
 /* ---------- チュートリアル(黒猫が 1 つずつ指して教える。2026-11-23 社長「チュートリアル作成」) ---------- */
 const TUT = [
-  { t: 'ぼくが使い方を教えるよ!', s: '大事なのは 5 つだけ。「次へ」で進んでね。' },
+  { t: 'ぼくが使い方を教えるよ!', s: '大事なのは 6 つだけ。「次へ」で進んでね。' },
   { el: '#top .coord', t: '上の帯は、いまいる所の座標', s: 'X・Y が大きく出るよ。緑の「精度 ±○m」が小さいほど正確。' },
   { el: '#bPts', t: 'まず「基準点」を押して、点を読み込もう', s: '現場の点のファイル(CSV・SIMA)を選ぶよ。LINE で届いたファイルは、先に「ファイル」(iPhone)・「ダウンロード」(Android)に保存してね。' },
   { el: '.ptTri', t: 'オレンジの三角(基準点)を押すと案内開始', s: '下に矢印と距離が出るよ。矢印の方へ歩いて、2m まで近づいたら、ぼくが「着いた!」と知らせるよ。' },
+  { el: '#btnCam', t: '📷 カメラで AR 案内', s: '点を押してから、案内のカードの「📷 AR」か、このカメラのボタンを押すと、カメラの映像の上に目的の点の旗が立つよ。スマホを立てて前に向けてね。画面の外なら「◀ 左へ」「右へ ▶」、2m まで近づくと足元に緑の輪が出るよ。' },
   { el: '#btnMeasure', t: '📏 で距離が測れるよ', s: '点を順に押すと、点と点の距離が出るよ。その上の 🏷 は点名を出したり隠したりするボタン。' },
   { el: '#bar', t: '図面を重ねる・地図を切り替える', s: '「図面」で DXF を重ねられるよ。「地図切替」で写真や白い地図にできるよ。' },
   { t: '困ったら「📖 使い方」を見てね', s: '「基準点」の欄のいちばん下にあるよ。このチュートリアルもそこからもう一度見られるよ。じゃあ、行ってらっしゃい!', last: true },
@@ -2042,10 +2055,14 @@ function calApply(xy) {
   return { X: T.ref.n + v, Y: T.ref.e + u };
 }
 let calPairs = [], calTransform = null;
-function fillCalPick() {
-  const sel = $('#calPick'); sel.innerHTML = '';
-  sel.innerHTML = points.map((p, i) => `<option value="${i}">${esc(p.name)}</option>`).join('');
+// 点が何万あると、選び欄の項目づくりで固まる。欄を押したとき(使うとき)に作る
+let calPickDirty = true;
+function fillCalPick() { calPickDirty = true; if (points.length <= 3000) buildCalPick(); else $('#calPick').innerHTML = '<option value="">(押して点を選ぶ)</option>'; }
+function buildCalPick() {
+  if (!calPickDirty) return; calPickDirty = false;
+  $('#calPick').innerHTML = points.map((p, i) => `<option value="${i}">${esc(p.name)}</option>`).join('');
 }
+['pointerdown', 'focus', 'touchstart'].forEach(ev => $('#calPick').addEventListener(ev, buildCalPick));
 function renderCalTable() {
   const tb = $('#calTable tbody'); tb.innerHTML = '';
   calPairs.forEach((p, i) => {
@@ -2173,6 +2190,16 @@ try {
   }
 } catch { /* 壊れた保存は無視 */ }
 drawPoints(); fitData(); updateNav();
+if (localStorage.getItem('kn.ptsIdb') === '1') {
+  const gen = ptsGen;
+  idbGet('points').then(saved => {
+    if (gen !== ptsGen || !Array.isArray(saved) || !saved.length) return; // その間にリンクなどで別の点が入った
+    points = saved;
+    const s = parseInt(localStorage.getItem('kn.sel') || '-1', 10);
+    selectedIdx = points[s] ? s : -1;
+    renderPoints(); fillCalPick(); drawPoints(); fitData(); updateNav();
+  }).catch(() => {});
+}
 loadFromLink();
 startGeo();
 const later = window.requestIdleCallback || (f => setTimeout(f, 300));
