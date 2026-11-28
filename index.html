@@ -386,7 +386,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 </div>
   </div>
   <button id="opSkip" type="button">とばす</button>
-  <div id="opFoot">v0.4.20 試験中 ・ 株式会社ネクサス</div>
+  <div id="opFoot">v0.4.21 試験中 ・ 株式会社ネクサス</div>
 </div>
 <script>
   (function () {
@@ -434,7 +434,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 <!-- 点検画面(案C 点検つき型。2026-11-23 社長決定)。開くたびに 4 項目を点検し、駄目な所は理由と直し方を出す。全部そろえば自動で地図へ -->
 <div id="splash">
   <div class="sp-head">
-    <div><div class="sp-ttl">ECP基準点ナビ</div><div class="sp-ver" id="spVer">v0.4.20 試験中 ・ 株式会社ネクサス</div></div>
+    <div><div class="sp-ttl">ECP基準点ナビ</div><div class="sp-ver" id="spVer">v0.4.21 試験中 ・ 株式会社ネクサス</div></div>
   </div>
   <div class="sp-cat"><img class="catHead" src="img/cat_head.png" alt="" style="width:64px;height:64px"><span id="spCatMsg">準備しています…</span></div>
   <ul class="sp-list">
@@ -554,6 +554,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
       <div class="row"><input id="linkName" type="text" placeholder="現場名(例: メーカーズ4期)" style="flex:1;min-width:10em;font-size:16px;padding:8px"><button class="btn primary" id="btnLink" type="button">リンクを作ってコピー</button></div>
       <input id="linkOut" type="text" readonly style="width:100%;font-size:12px;margin-top:6px" hidden>
     </div>
+    <input id="ptFind" type="search" placeholder="🔍 点名で探す" hidden style="width:100%;font-size:16px;padding:8px;margin:6px 0;border:1px solid var(--line);border-radius:8px">
     <table id="ptTable"><thead><tr><th>点名</th><th>X(北)</th><th>Y(東)</th><th>H</th><th></th></tr></thead><tbody></tbody></table>
     <div class="row" id="ptClearRow" hidden><button class="btn" id="btnPtsClear" type="button">🗑 基準点を全部消す</button><span class="note">1 点だけ消すときは、表の右の ✕</span></div>
     <h3>座標系</h3>
@@ -658,8 +659,8 @@ function main() {
    iPhone の向き(コンパス)の許可・地図の部品をアプリと一緒に置く・タイル保存に上限。
    座標変換(latlon2xy・xy2latlon)と現地合わせ(alignPoints・calApply)の式は v0.1 のまま(検算済み)。
    ============================================================ */
-const VERSION = 'v0.4.20(2026-11-28)試験中';
-window.__knVer = 'v0.4.20';
+const VERSION = 'v0.4.21(2026-11-28)試験中';
+window.__knVer = 'v0.4.21';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -886,7 +887,7 @@ function decodeText(buf) {
   try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); }
   catch { return new TextDecoder('shift_jis').decode(buf); }
 }
-const MAX_PTS = 3000; // 案内する点はこれまで(画地の SIMA など何万点も読むと画面が固まる)
+const MAX_PTS = 100000; // 案内する点はこれまで。地図には見えている所だけを描くので、何万点でも固まらない(v0.4.21)
 function parseCsvSima(text) {
   const out = [];
   out.simaParcels = 0; // SIMA の画地・区画(D00 行)の数。点ではないので読まない
@@ -919,7 +920,8 @@ function parseCsvSima(text) {
   return out;
 }
 function savePoints() {
-  localStorage.setItem('kn.points', JSON.stringify(points));
+  try { localStorage.setItem('kn.points', JSON.stringify(points)); }
+  catch { try { localStorage.removeItem('kn.points'); } catch {} msg('#ptsMsg', `点が ${points.length.toLocaleString()} 点と多く、スマホに覚えておけません。いまは使えますが、開き直したらもう一度読み込んでください。`, 'bad'); }
   localStorage.setItem('kn.sel', String(selectedIdx));
 }
 function setPoints(list, note) {
@@ -936,10 +938,16 @@ function removePoint(i) {
   savePoints(); renderPoints(); fillCalPick(); renderCalTable(); drawPoints(); updateNav();
   msg('#ptsMsg', `${name} を消しました(残り ${points.length} 点)。`, 'good');
 }
+const PT_ROWS = 200; // 一覧に出す行の数。多いときは「点名で探す」で
 function renderPoints() {
   const tb = $('#ptTable tbody'); tb.innerHTML = '';
   $('#linkBox').hidden = !points.length; $('#ptClearRow').hidden = !points.length;
-  points.forEach((p, i) => {
+  const find = $('#ptFind'); find.hidden = points.length <= PT_ROWS;
+  const q = find.hidden ? '' : find.value.trim().toLowerCase();
+  const idx = [];
+  for (let i = 0; i < points.length && idx.length < PT_ROWS; i++) if (!q || String(points[i].name).toLowerCase().includes(q)) idx.push(i);
+  if (selectedIdx >= 0 && !idx.includes(selectedIdx)) idx.unshift(selectedIdx);
+  idx.forEach(i => { const p = points[i];
     const tr = document.createElement('tr');
     tr.className = 'pt' + (i === selectedIdx ? ' sel' : '');
     tr.innerHTML = `<td>${esc(p.name)}</td><td class="num">${p.X.toFixed(3)}</td><td class="num">${p.Y.toFixed(3)}</td><td class="num">${p.H.toFixed(3)}</td><td><button class="btn ptDel" type="button" aria-label="${esc(p.name)} を消す">✕</button></td>`;
@@ -947,7 +955,15 @@ function renderPoints() {
     tr.querySelector('.ptDel').addEventListener('click', e => { e.stopPropagation(); removePoint(i); });
     tb.appendChild(tr);
   });
+  if (points.length > idx.length) {
+    const tr = document.createElement('tr');
+    const hit = q ? (idx.length >= PT_ROWS ? `名前に合う点のうち最初の ${PT_ROWS} 点です` : (idx.length ? `名前に合う点は ${idx.length} 点です` : '名前に合う点はありません')) : `最初の ${PT_ROWS} 点だけ出しています。上の「点名で探す」で探すか、地図の点を押してください`;
+    tr.innerHTML = `<td colspan="5" class="note">全部で ${points.length.toLocaleString()} 点。${hit}</td>`;
+    tb.appendChild(tr);
+  }
 }
+let ptFindTimer = 0;
+$('#ptFind').addEventListener('input', () => { clearTimeout(ptFindTimer); ptFindTimer = setTimeout(renderPoints, 200); });
 function selectTarget(i, close) {
   selectedIdx = i; savePoints(); renderPoints(); drawPoints(); updateNav();
   if (close) showSheet(null);
@@ -960,12 +976,39 @@ function updateEmpty() {
   const el = document.getElementById('emptyCard');
   if (el) el.hidden = !!(points.length || dwgRaw) || selectedIdx >= 0;
 }
+// 点の緯度経度は、点か座標系が変わったときだけ計算し直す
+let llCache = { pts: null, z: 0, ll: [] };
+function ptLLs() {
+  const z = zoneNo();
+  if (llCache.pts !== points || llCache.z !== z || llCache.ll.length !== points.length) {
+    llCache = { pts: points, z, ll: points.map(p => { const a = xy2latlon(p.X, p.Y, z); return L.latLng(a.lat, a.lon); }) };
+  }
+  return llCache.ll;
+}
+const PT_TRI_MAX = 300; // 見えている点がこれより多いときは、三角でなくキャンバスの丸で描く
+const ptCanvas = L.canvas({ padding: 0.3 });
 function drawPoints() {
   updateEmpty();
   ptLayer.clearLayers();
-  const many = points.length > 400;
-  points.forEach((p, i) => {
-    const ll = xy2latlon(p.X, p.Y, zoneNo());
+  if (!points.length) return;
+  const lls = ptLLs(), bb = map.getBounds().pad(0.3), vis = [];
+  for (let i = 0; i < lls.length; i++) if (i === selectedIdx || bb.contains(lls[i])) vis.push(i);
+  const many = vis.length > 150;
+  if (vis.length > PT_TRI_MAX) {
+    // 画面で 6 画素より近い点は 1 つにまとめる(拡大すると全部出る)
+    const seen = new Set();
+    for (const i of vis) {
+      if (i === selectedIdx) continue;
+      const cp = map.latLngToContainerPoint(lls[i]), key = Math.round(cp.x / 6) + ',' + Math.round(cp.y / 6);
+      if (seen.has(key)) continue; seen.add(key);
+      const m = L.circleMarker(lls[i], { renderer: ptCanvas, radius: 4, color: '#17324e', weight: 1, fillColor: '#e8a300', fillOpacity: 1 });
+      m.on('click', () => { if (measuring) addMeasurePoint(ptToMeas(i)); else selectTarget(i, false); });
+      m.addTo(ptLayer);
+    }
+    vis.length = 0; if (selectedIdx >= 0) vis.push(selectedIdx);
+  }
+  vis.forEach(i => {
+    const p = points[i], ll = { lat: lls[i].lat, lon: lls[i].lng };
     const sel = i === selectedIdx;
     const icon = L.divIcon({ className: '', html: `<div class="ptTri${sel ? ' sel' : ''}"></div>`, iconSize: sel ? [24, 21] : [18, 16], iconAnchor: sel ? [12, 21] : [9, 16] });
     const m = L.marker([ll.lat, ll.lon], { icon, zIndexOffset: sel ? 900 : 0 });
@@ -1010,7 +1053,7 @@ async function loadPtsFile(f) {
   try {
     const list = parseCsvSima(decodeText(await readBuf(f)));
     if (!list.length) throw new Error('点が見つかりません(CSV は 点名,X,Y,H の順)');
-    if (list.length > MAX_PTS) throw new Error(`点が ${list.length.toLocaleString()} 点あり、多すぎて案内できません(${MAX_PTS.toLocaleString()} 点まで)。筆界・地番図のような図面は「📐 図面」から DXF で読んでください`);
+    if (list.length > MAX_PTS) throw new Error(`点が ${list.length.toLocaleString()} 点あり、多すぎて読めません(${MAX_PTS.toLocaleString()} 点まで)。いくつかのファイルに分けるか、筆界・地番図のような図面は「📐 図面」から DXF で読んでください`);
     const extra = list.simaParcels ? `(SIMA の画地 ${list.simaParcels.toLocaleString()} 筆は点ではないので読みません。筆界の図は「📐 図面」から DXF で)` : '';
     setPoints(list, `${f.name}: ${list.length} 点を読みました。点を押すと案内します。${extra}`);
   } catch (err) {
@@ -1026,7 +1069,7 @@ $('#btnClip').addEventListener('click', async () => {
 $('#btnPaste').addEventListener('click', () => {
   const list = parseCsvSima($('#pasteTxt').value);
   if (!list.length) { msg('#ptsMsg', '点が見つかりません。点名・X・Y・H の 4 列をコピーして貼り付けてください。', 'bad'); return; }
-  if (list.length > MAX_PTS) { msg('#ptsMsg', `点が ${list.length.toLocaleString()} 点あり、多すぎて案内できません(${MAX_PTS.toLocaleString()} 点まで)。`, 'bad'); return; }
+  if (list.length > MAX_PTS) { msg('#ptsMsg', `点が ${list.length.toLocaleString()} 点あり、多すぎて読めません(${MAX_PTS.toLocaleString()} 点まで)。`, 'bad'); return; }
   setPoints(list, `貼り付けから ${list.length} 点を読みました。点を押すと案内します。`);
   $('#pasteTxt').value = ''; $('#pasteBox').open = false;
 });
@@ -1309,6 +1352,9 @@ function refreshDrawing() {
 let refreshTimer = 0;
 map.on('moveend zoomend', () => { clearTimeout(refreshTimer); refreshTimer = setTimeout(() => { if (!dwgCanvas.covers()) refreshDrawing(); }, 60); });
 map.on('resize viewreset', () => { clearTimeout(refreshTimer); refreshTimer = setTimeout(refreshDrawing, 60); });
+// 点が多いときは、地図を動かすたびに見えている点を描き直す
+let ptRedrawTimer = 0;
+map.on('moveend zoomend', () => { if (points.length <= PT_TRI_MAX) return; clearTimeout(ptRedrawTimer); ptRedrawTimer = setTimeout(drawPoints, 80); });
 dwgInit = true;
 window.__kn.dwgEnd = (i = 0) => lastSel.length > i ? [dwgLL[4 * lastSel[i]], dwgLL[4 * lastSel[i] + 1]] : null; // 試験用(図面の線の端)
 
@@ -1415,7 +1461,7 @@ function fitPad(maxZoom) {
 }
 // 点(と図面)と現在地が両方入る広さにする。現在地の追いかけは止める(◎ で戻る)
 function showPtsAndMe() {
-  const ll = points.map(p => { const a = xy2latlon(p.X, p.Y, zoneNo()); return [a.lat, a.lon]; });
+  const ll = ptLLs();
   if (!ll.length) return fitData();
   const b = L.latLngBounds(ll);
   // 現場から 3km より離れているとき(家・事務所)は点だけを見せる。近いときは点と現在地を両方
@@ -1435,7 +1481,7 @@ function toast(text, ms, onShow) {
   clearTimeout(toast.tm); toast.tm = setTimeout(() => { t.hidden = true; }, ms || 4000);
 }
 function fitData() {
-  const ll = points.map(p => { const a = xy2latlon(p.X, p.Y, zoneNo()); return [a.lat, a.lon]; });
+  const ll = ptLLs();
   let b = ll.length ? L.latLngBounds(ll) : null;
   if (dwgBounds) b = b ? b.extend(dwgBounds) : L.latLngBounds(dwgBounds.getSouthWest(), dwgBounds.getNorthEast());
   if (b) map.fitBounds(b, fitPad(19));
@@ -1759,7 +1805,7 @@ function snapAt(latlng) {
   const cp = map.latLngToContainerPoint(latlng);
   let best = null, bd = 24;
   const near = (lat, lon) => { const q = map.latLngToContainerPoint([lat, lon]); return Math.hypot(q.x - cp.x, q.y - cp.y); };
-  points.forEach((p, i) => { const a = xy2latlon(p.X, p.Y, zoneNo()); const d = near(a.lat, a.lon); if (d < bd) { bd = d; best = ptToMeas(i); } });
+  ptLLs().forEach((a, i) => { const d = near(a.lat, a.lng); if (d < bd) { bd = d; best = ptToMeas(i); } });
   if (best) return best; // 基準点を最優先
   if (dwgRaw && dwgShow) {
     for (const k of lastSel) {
@@ -1998,7 +2044,7 @@ function calApply(xy) {
 let calPairs = [], calTransform = null;
 function fillCalPick() {
   const sel = $('#calPick'); sel.innerHTML = '';
-  points.forEach((p, i) => { const o = document.createElement('option'); o.value = i; o.textContent = p.name; sel.appendChild(o); });
+  sel.innerHTML = points.map((p, i) => `<option value="${i}">${esc(p.name)}</option>`).join('');
 }
 function renderCalTable() {
   const tb = $('#calTable tbody'); tb.innerHTML = '';
