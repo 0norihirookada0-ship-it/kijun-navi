@@ -88,7 +88,7 @@ button{font:inherit;color:inherit}
 .dtext{color:#1f2d3d;font-size:11px;font-weight:700;white-space:nowrap;transform-origin:0 100%;text-shadow:0 0 2px #fff,0 0 2px #fff;position:absolute;bottom:0;left:0;pointer-events:none}
 /* 下: ボタンの帯 */
 #bar{position:fixed;left:0;right:0;bottom:0;z-index:1000;height:calc(var(--barH) + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);
-  background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr)}
+  background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr)}
 #bar button{border:0;background:transparent;display:grid;place-items:center;align-content:center;gap:0;font-size:22px;cursor:pointer}
 #bar button span{font-size:12.5px;font-weight:700}
 #bar button.on{color:var(--navy);background:#eef2f8}
@@ -107,6 +107,41 @@ button{font:inherit;color:inherit}
 .filebtn{position:relative;display:inline-flex;align-items:center}
 .filebtn input{position:absolute;opacity:0;width:1px;height:1px}
 .note{font-size:12.5px;color:var(--muted);margin:0}
+/* 樹木を見分ける */
+.trQ{margin:10px 0}
+.trQ h4{margin:6px 0 8px;font-size:15.5px}
+.trCrumb{font-size:12px;color:var(--muted);margin:0 0 4px}
+.trOpt{display:block;width:100%;text-align:left;margin:0 0 8px;font-size:15px}
+.trOpt small{display:block;font-weight:400;color:var(--muted);font-size:12.5px;margin-top:2px}
+.trBack{margin:0 0 8px}
+.trCard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px;background:#fff}
+.trCard h5{margin:0 0 6px;font-size:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.trCard h5 small{font-weight:400;color:var(--muted);font-size:12.5px}
+.trBadge{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.trBadge.sell{background:#e3f4e7;color:#16692f;border:1px solid #9fd3ad}
+.trBadge.zatsu{background:#f0f1f3;color:#555;border:1px solid #cfd3d8}
+.trBadge.ask{background:#fff4d6;color:#7a5300;border:1px solid #f0cf72}
+.trBadge.warn{background:#fde5e3;color:#a3231b;border:1px solid #f1a9a3}
+.trCard dl{margin:0;display:grid;grid-template-columns:3.4em 1fr;gap:3px 8px;font-size:13.5px}
+.trCard dt{font-weight:700;color:var(--navy)}
+.trCard dd{margin:0}
+.trRef{font-size:12px;color:var(--muted);margin-top:6px}
+#trFind{width:100%;font-size:16px;padding:8px;margin:6px 0;border:1px solid var(--line);border-radius:8px;box-sizing:border-box}
+#trFilt .btn{min-height:36px;padding:6px 11px;font-size:13px}
+#trCount{font-size:12.5px;color:var(--muted);margin:4px 0 8px}
+.trK{border:1px solid var(--line);border-radius:10px;margin:0 0 8px;padding:6px 10px}
+.trK summary{font-weight:700;font-size:15px;padding:4px 0;cursor:pointer}
+.trK ul{margin:4px 0 4px;padding-left:1.2em;font-size:13.5px}
+.trK li{margin:0 0 6px}
+.trK .trRef{display:inline;margin:0}
+#trCam{position:fixed;inset:0;z-index:3000;background:#000;display:flex;flex-direction:column}
+#trCam[hidden]{display:none}
+#trCamVideo{width:100%;height:46dvh;object-fit:cover;background:#111;flex:none}
+#trCamTop{position:absolute;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px;background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,0));color:#fff;font-size:13px}
+#trCamTop span{flex:1}
+#trCamTop button{border:0;border-radius:8px;padding:8px 14px;font-weight:700;background:#fff;color:#1d2b3a;font-size:14px}
+#trShoot{position:absolute;top:calc(46dvh - 74px);right:14px;width:62px;height:62px;border-radius:50%;border:3px solid #fff;background:rgba(255,255,255,.25);font-size:28px}
+#trCamQ{flex:1;overflow:auto;background:#fff;margin:0;padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 14px);border-radius:14px 14px 0 0}
 .msg{font-size:13px;margin:0}.msg.bad{color:var(--warn)}.msg.good{color:var(--ok)}
 select{font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
 h3{margin:6px 0 0;font-size:14px}
@@ -392,7 +427,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 </div>
   </div>
   <button id="opSkip" type="button">とばす</button>
-  <div id="opFoot">v0.4.26 試験中 ・ 株式会社ネクサス</div>
+  <div id="opFoot">v0.4.27 試験中 ・ 株式会社ネクサス</div>
 </div>
 <script>
   (function () {
@@ -440,7 +475,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 <!-- 点検画面(案C 点検つき型。2026-11-23 社長決定)。開くたびに 4 項目を点検し、駄目な所は理由と直し方を出す。全部そろえば自動で地図へ -->
 <div id="splash">
   <div class="sp-head">
-    <div><div class="sp-ttl">ECP基準点ナビ</div><div class="sp-ver" id="spVer">v0.4.26 試験中 ・ 株式会社ネクサス</div></div>
+    <div><div class="sp-ttl">ECP基準点ナビ</div><div class="sp-ver" id="spVer">v0.4.27 試験中 ・ 株式会社ネクサス</div></div>
   </div>
   <div class="sp-cat"><img class="catHead" src="img/cat_head.png" alt="" style="width:64px;height:64px"><span id="spCatMsg">準備しています…</span></div>
   <ul class="sp-list">
@@ -512,6 +547,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
   <button id="bMap" type="button">🗺️<span>地図切替</span></button>
   <button id="bPts" type="button">📍<span>基準点</span></button>
   <button id="bDwg" type="button">📐<span>図面</span></button>
+  <button id="bTree" type="button">🌲<span>樹木</span></button>
 </nav>
 
 <div id="sheet" hidden>
@@ -603,8 +639,35 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
     <p id="dwgMsg" class="msg"></p>
     <p class="note">線・ポリライン・円・円弧・点・設計面の三角形(3DFACE)と文字を地図に重ねます(ハッチ・ブロックは出しません)。文字は右の 🏷 が入で、拡大したときに出ます。軽くするため、見えている範囲だけを描き、縮小しているときは短い線を省きます。図面は端末に残り、次に開いたときは地図が出たあとで読み出します。</p>
   </section>
+
+  <section data-sheet="tree">
+    <p class="note">伐る木が<b>売れる木(有価物)</b>か<b>雑木(処分)</b>かの見当をつけます。樹木の本 3 冊(林 将之 著)の見分け方を短くまとめ、本の頁を添えました。</p>
+    <p class="note">本: <b>皮</b>=樹皮ハンドブック(文一総合出版) / <b>Q</b>=葉っぱで気になる木がわかる(廣済堂出版) / <b>葉</b>=葉で見わける樹木(小学館)</p>
+    <div class="row" id="trMode" style="margin-top:8px"><button class="btn on" data-trmode="q" type="button">❓ 質問で絞る</button><button class="btn" data-trmode="list" type="button">📋 一覧から探す</button><button class="btn" id="trCamBtn" type="button">📷 カメラで見比べる</button><button class="btn" data-trmode="kotsu" type="button">🪓 伐採・作業道のコツ</button></div>
+    <div id="trQ" class="trQ"></div>
+    <div id="trList" hidden>
+      <input id="trFind" type="search" placeholder="🔍 樹種の名前で探す(ひらがなでも可)">
+      <div class="row" id="trFilt">
+        <button class="btn on" data-trf="all" type="button">すべて</button>
+        <button class="btn" data-trf="sell" type="button">売れる木</button>
+        <button class="btn" data-trf="other" type="button">それ以外</button>
+        <button class="btn" data-trf="shin" type="button">針葉樹</button>
+        <button class="btn" data-trf="kou" type="button">広葉樹</button>
+      </div>
+      <p id="trCount"></p>
+      <div id="trCards"></div>
+    </div>
+    <div id="trKotsu" hidden></div>
+    <p class="note">樹皮だけで決められる木は少ないので、葉(落ち葉)・樹皮・樹形を合わせて見ます(皮 p.4)。売れる木の一覧は当社の決まり(スギ・ヒノキ・アカマツ・クロマツ・カラマツ・ヒバ・トドマツ・ケヤキ・ナラ・クヌギ・カシ・ブナ・カツラ・シナノキ・カンバ)です。実際に売るかどうかは、発注者の発生材の扱いを事務所で確かめてから決めます。迷う木は、葉・樹皮・全体の写真を撮って事務所へ。</p>
+  </section>
 </div>
 
+<div id="trCam" hidden>
+  <video id="trCamVideo" playsinline muted autoplay></video>
+  <div id="trCamTop"><span id="trCamMsg"></span><button id="trCamClose" type="button">閉じる</button></div>
+  <button id="trShoot" type="button" aria-label="写真を撮って保存">📸</button>
+  <div id="trCamQ" class="trQ"></div>
+</div>
 <div id="tut" hidden>
   <div id="tutHole" class="none"></div>
   <div id="tutCard" role="dialog" aria-live="polite">
@@ -664,8 +727,8 @@ function main() {
    iPhone の向き(コンパス)の許可・地図の部品をアプリと一緒に置く・タイル保存に上限。
    座標変換(latlon2xy・xy2latlon)と現地合わせ(alignPoints・calApply)の式は v0.1 のまま(検算済み)。
    ============================================================ */
-const VERSION = 'v0.4.26(2026-11-30)試験中';
-window.__knVer = 'v0.4.26';
+const VERSION = 'v0.4.27(2026-12-20)試験中';
+window.__knVer = 'v0.4.27';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -864,7 +927,7 @@ const curSvg = '<svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" 
 const curMarker = L.marker([0, 0], { icon: L.divIcon({ className: 'curIcon', html: curSvg, iconSize: [34, 34], iconAnchor: [17, 17] }), interactive: false, keyboard: false, zIndexOffset: 1000 });
 
 /* ---------- 下の帯と欄 ---------- */
-const SHEETS = { map: '地図切替', pts: '基準点', dwg: '図面' };
+const SHEETS = { map: '地図切替', pts: '基準点', dwg: '図面', tree: '樹木を見分ける' };
 let openSheet = null;
 function showSheet(name) {
   if (openSheet === name || !name) { $('#sheet').hidden = true; openSheet = null; }
@@ -873,16 +936,446 @@ function showSheet(name) {
     $('#shTitle').textContent = SHEETS[name];
     $$('[data-sheet]').forEach(s => s.classList.toggle('on', s.dataset.sheet === name));
     if (name === 'pts') { renderPoints(); fillCalPick(); }
+    if (name === 'tree') treeOpen();
   }
   $('#bMap').classList.toggle('on', openSheet === 'map');
   $('#bPts').classList.toggle('on', openSheet === 'pts');
   $('#bDwg').classList.toggle('on', openSheet === 'dwg');
+  $('#bTree').classList.toggle('on', openSheet === 'tree');
 }
 $('#bMap').addEventListener('click', () => showSheet('map'));
 $('#bPts').addEventListener('click', () => showSheet('pts'));
 $('#bDwg').addEventListener('click', () => showSheet('dwg'));
+$('#bTree').addEventListener('click', () => showSheet('tree'));
 $('#zoneChip').addEventListener('click', () => { showSheet(openSheet === 'pts' ? null : 'pts'); });
 $('#shClose').addEventListener('click', () => showSheet(null));
+
+/* ---------- 樹木を見分ける(v0.4.27) ----------
+   樹木の本 3 冊(林 将之 著。皮=樹皮ハンドブック・Q=葉っぱで気になる木がわかる・葉=葉で見わける樹木)の
+   見分け方を、本の文をそのまま写さず短く言い直したもの。頁は各本の巻末索引の画像で確かめた頁。
+   v: sell=売れる木の一覧にある / ask=針葉樹で一覧に無い(事務所に確認) / zatsu=雑木(処分) / warn=かぶれる・注意 */
+const TREES = [
+  { id: 'sugi', n: 'スギ', g: 'shin', v: 'sell',
+    leaf: '1cm ほどの鎌のような針の葉が、枝をぐるりと囲んでつく。枝ごと落ちる。',
+    bark: '赤みのある茶色で、縦に細かく繊維状に裂ける。幹にくっついていて、はがれにくい。',
+    form: '枝葉が丸く集まってモコモコ見える(ジャンケンのグー)。植林の木で一番多い。',
+    sim: 'ヒノキ: 樹皮の端を引くと長くはがれる・葉はうろこ形。',
+    ref: '皮 p.20 / Q p.108 / 葉 p.272' },
+  { id: 'hinoki', n: 'ヒノキ', g: 'shin', v: 'sell',
+    leaf: 'うろこ形の葉。葉の裏の白い線が「Y」の字。',
+    bark: 'スギより赤みが強く、裂け目の幅が広い。端を引くと長くつながってはがれる。',
+    form: '枝葉が水平に平たく広がり、層が重なる(パー)。枯れ枝が残りやすい。',
+    sim: 'サワラ: 葉裏が「X」。アスナロ(ヒバ): 葉が大きく葉裏が「W」。',
+    ref: '皮 p.20 / Q p.108〜109 / 葉 p.266' },
+  { id: 'sawara', n: 'サワラ', g: 'shin', v: 'ask',
+    leaf: 'うろこ形の葉。葉の裏の白い線が「X」の字。葉先はヒノキよりとがる。',
+    bark: '灰色がかった赤茶色。樹皮だけではスギ・ヒノキと分けにくい。',
+    form: 'ヒノキに似る。',
+    sim: 'ヒノキ: 葉裏が「Y」。迷ったら葉の裏を見る。',
+    ref: '皮 p.21 / Q p.109 / 葉 p.267' },
+  { id: 'asunaro', n: 'アスナロ', a: 'ヒバ・アテ・ヒノキアスナロ', g: 'shin', v: 'sell',
+    leaf: 'うろこ形で大きい(1 枚 4〜5mm)。葉の裏の白い線が「W」の字。',
+    bark: '少し赤みのある茶色で、やや繊維状に縦に裂ける。',
+    form: 'ヒノキに似るが葉が厚く大きい。能登の「アテ」はこの仲間。',
+    sim: '「チャボヒバ」「ニオイヒバ」など〇〇ヒバの名の庭木の多くはヒノキ・サワラの園芸品種で、アスナロではない。',
+    ref: '皮 p.21 / 葉 p.267(Q には無し)' },
+  { id: 'akamatsu', n: 'アカマツ', a: 'メマツ', g: 'shin', v: 'sell',
+    leaf: '針の葉が 2 本ずつ束になる。長さ 7〜12cm で細く柔らかく、先をさわっても痛くない。枝先の芽は赤茶色。',
+    bark: '幹の上の方ははがれて赤い。根元は網目状に裂ける。',
+    form: '山の尾根のやせた所に多い。内陸のマツはほとんどこれ。',
+    sim: 'クロマツ: 葉がかたく先が痛い・幹が黒っぽい・海岸に多い。',
+    ref: '皮 p.16 / Q p.155 / 葉 p.276' },
+  { id: 'kuromatsu', n: 'クロマツ', a: 'オマツ', g: 'shin', v: 'sell',
+    leaf: '針の葉が 2 本ずつ束になる。かたく、先をさわると痛い。枝先の芽は白っぽい。',
+    bark: '黒っぽい灰色。老木は亀の甲のように深く割れる。上の方も赤くならない。',
+    form: '海岸の近くに多い(防風林・庭木)。',
+    sim: 'アカマツ: 葉が柔らかい・幹の上が赤い。若いマツは幹では分けにくいので葉で見る。',
+    ref: '皮 p.16 / Q p.154 / 葉 p.277' },
+  { id: 'karamatsu', n: 'カラマツ', g: 'shin', v: 'sell',
+    leaf: '短い枝に 20〜40 本の針の葉が束でつく。明るい緑で柔らかく痛くない。秋に黄色くなり、冬は葉を落とす(日本の針葉樹で落葉するのはこれだけ)。',
+    bark: '網目状〜縦に裂けて、はがれる。',
+    form: '幹がまっすぐで三角形の樹形。寒い所の植林。',
+    sim: 'ヒマラヤスギ: 葉の束は似るが、かたく先が痛く、冬も落ちない。',
+    ref: '皮 p.24 / Q p.184 / 葉 p.280' },
+  { id: 'todomatsu', n: 'トドマツ', g: 'shin', v: 'sell',
+    leaf: '平たい針の葉が枝の左右に並ぶ(モミの仲間)。',
+    bark: '灰白色でなめらか。',
+    form: '北海道の木。本州の山にはほとんど無い。',
+    sim: 'モミ: 本州の山の同じ仲間。',
+    ref: '皮 p.18 / Q p.177' },
+  { id: 'momi', n: 'モミ', g: 'shin', v: 'ask',
+    leaf: '平たい針の葉が左右に並ぶ。若木や日かげの枝では、葉先が 2 つに分かれてとがる。',
+    bark: '灰色。古くなると白っぽく網目状に裂ける。',
+    form: '整った三角形で、枝を斜め上に伸ばす。山の尾根に点々と生える。',
+    sim: 'ツガ: 葉が短く先がくぼむ。カヤ: 枝が緑色。',
+    ref: '皮 p.18 / Q p.187 / 葉 p.286' },
+  { id: 'tsuga', n: 'ツガ', a: 'トガ', g: 'shin', v: 'ask',
+    leaf: '1〜2cm の短い平たい針の葉が左右に並び、長さが不ぞろい。葉先が少しくぼむ。',
+    bark: '網目〜縦に粗く裂け、マツに似る。モミとは樹皮で分けられる。',
+    form: '山の尾根や岩場に生える。',
+    sim: 'モミ: 葉先が 2 つに分かれる。',
+    ref: '皮 p.17 / Q p.185 / 葉 p.287' },
+  { id: 'kaya', n: 'カヤ', g: 'shin', v: 'ask',
+    leaf: '平たい針の葉が左右に並び、先をさわると痛い。枝が緑色。枝をちぎるとグレープフルーツのような香り。',
+    bark: '灰色〜赤茶色で、縦に浅く裂けてはがれる。',
+    form: '山に点々と生える。材は碁盤の最高級。',
+    sim: 'イヌガヤ・イチイ: 葉が痛くない・香りが無い。モミ・ツガ: 枝が茶色。',
+    ref: '皮 p.23 / 葉 p.284' },
+  { id: 'kouyamaki', n: 'コウヤマキ', g: 'shin', v: 'ask',
+    leaf: '太く柔らかい針の葉が、傘の骨のように輪になってつく。',
+    bark: '赤茶色で、縦に細長くはがれる。',
+    form: '高野山などの山に生える。庭木にも。',
+    sim: '—',
+    ref: '皮 p.22 / 葉 p.274' },
+
+  { id: 'keyaki', n: 'ケヤキ', a: 'ツキ', g: 'kou', v: 'sell',
+    leaf: '落葉。ふちのギザギザが弧を描く独特の形で、先が長くとがる。これを覚えれば葉 1 枚で分かる。',
+    bark: '若木はなめらか。歳をとると、うろこ状にはがれてまだら模様になる。成木は樹皮だけで分かる代表。',
+    form: '枝が扇・ほうきのように広がる。大きいと 40m 近く、日本の広葉樹で最大級。',
+    sim: 'ムクノキ: 葉脈が根元で 3 本に分かれる・樹皮は白っぽく縦すじ。',
+    ref: '皮 p.39 / Q p.18 / 葉 p.46' },
+  { id: 'konara', n: 'コナラ', a: 'ナラ・ハハソ', g: 'kou', v: 'sell',
+    leaf: '落葉。ふちに大きめのギザギザ。先の方で幅が一番広く、枝先に集まってつく。葉柄(葉の付け根の柄)が 1cm ほどある。',
+    bark: '灰色で、縦に不規則に裂ける。',
+    form: '里山の雑木林の主役。ドングリは細長い。',
+    sim: 'ミズナラ: 葉柄がほとんど無い。ただしコナラの幼木も葉柄が無いことが多い。',
+    ref: '皮 p.35 / Q p.152 / 葉 p.14' },
+  { id: 'mizunara', n: 'ミズナラ', a: 'ナラ・オオナラ', g: 'kou', v: 'sell',
+    leaf: '落葉。コナラより大きく、ギザギザが大きく粗い。葉柄がほとんど無い。',
+    bark: 'コナラに似て、縦に裂けてはがれる。',
+    form: '標高の高い寒い林の主役(ブナと一緒に生える)。',
+    sim: 'コナラ: 葉柄がある。',
+    ref: '皮 p.35 / Q p.167 / 葉 p.15' },
+  { id: 'kunugi', n: 'クヌギ', g: 'kou', v: 'sell',
+    leaf: '落葉。細長く、ふちのギザギザの先が針のような毛になる。',
+    bark: '縦に深く裂け、でこぼこ。',
+    form: '里山に多い。ドングリは直径 2cm ほどの丸い形で、お椀(殻斗)がもじゃもじゃ。',
+    sim: 'クリ: 葉がよく似るが、ギザギザの先まで緑色。アベマキ: 樹皮がやわらかいコルク質。',
+    ref: '皮 p.37 / Q p.153 / 葉 p.18' },
+  { id: 'arakashi', n: 'アラカシ', a: 'カシ', g: 'kou', v: 'sell',
+    leaf: '常緑。葉の先の半分にあらいギザギザ。やや幅広。',
+    bark: '灰色でなめらか。',
+    form: '全国で一番多いカシ。山で冬も緑でギザギザの葉なら、まずカシを考える。',
+    sim: 'シラカシ: 葉が細く、全体に小さいギザギザ。樹皮では分けられないが、カシはどれも売れる木なので「カシ類」で足りる。',
+    ref: '皮 p.70 / Q p.104 / 葉 p.90' },
+  { id: 'shirakashi', n: 'シラカシ', a: 'カシ', g: 'kou', v: 'sell',
+    leaf: '常緑。葉は細めで、全体に小さいギザギザ。裏はやや白い。',
+    bark: '暗い灰色でなめらか。',
+    form: '関東に多く、生け垣にも使う。',
+    sim: 'アラカシ: 葉の先半分にあらいギザギザ。',
+    ref: '皮 p.70 / Q p.105 / 葉 p.88' },
+  { id: 'urajirogashi', n: 'ウラジロガシ', a: 'カシ', g: 'kou', v: 'sell',
+    leaf: '常緑。葉の裏がロウを塗ったように白い。ふちにギザギザ。',
+    bark: '灰色でなめらか。',
+    form: '山のカシ。',
+    sim: 'シラカシ: 裏はやや白い程度。',
+    ref: '皮 p.70 / Q p.105 / 葉 p.89' },
+  { id: 'akagashi', n: 'アカガシ', a: 'カシ・オオガシ', g: 'kou', v: 'sell',
+    leaf: '常緑。ふちにギザギザが無い。葉柄が 3cm ほどと長い。',
+    bark: '灰色〜赤みのある灰色で、古くなるとはがれる。',
+    form: '材が赤い。カシは材が堅く重い(家具・備長炭)。',
+    sim: 'シイ: 葉裏が金茶色。',
+    ref: '皮 p.71 / Q p.105 / 葉 p.99' },
+  { id: 'buna', n: 'ブナ', g: 'kou', v: 'sell',
+    leaf: '落葉。ふちはギザギザでなく、ゆるく波打つ。',
+    bark: '灰白色でなめらか。コケや地衣類でまだら模様になることが多い。',
+    form: '寒い林(標高の高い山)の主役。',
+    sim: 'イヌシデ: ギザギザが細かい・葉脈がまっすぐ平行に並ぶ。',
+    ref: '皮 p.34 / Q p.166 / 葉 p.124' },
+  { id: 'katsura', n: 'カツラ', g: 'kou', v: 'sell',
+    leaf: '落葉。丸いハート形で、ふちに浅く丸いギザギザ。向かい合ってつく(対生)。秋の落ち葉は甘いにおい。',
+    bark: '縦に浅く裂けて、はがれる。',
+    form: '谷沿いに生え、根元から何本も幹が出ることが多い。',
+    sim: 'シナノキ: ハート形だが左右がゆがみ、互い違いにつく。',
+    ref: '皮 p.42 / Q p.26 / 葉 p.186' },
+  { id: 'shinanoki', n: 'シナノキ', g: 'kou', v: 'sell',
+    leaf: '落葉。ゆがんだハート形でふちにギザギザ。互い違いにつく。',
+    bark: '灰色で、縦に浅く裂ける。皮の繊維が強い。',
+    form: '山の林に生える。',
+    sim: 'カツラ: 丸いハート形・対生。',
+    ref: '皮 p.62 / Q p.27 / 葉 p.29' },
+  { id: 'kanba', n: 'シラカバ・ダケカンバ', a: 'カンバ・カバ', g: 'kou', v: 'sell',
+    leaf: '落葉。三角形〜卵形で、ふちにギザギザ。',
+    bark: '白く、横向きのすじ(皮目)が目立つ。ダケカンバは赤茶〜灰色がかり、薄くはがれる。',
+    form: '寒い所・標高の高い山。',
+    sim: '—',
+    ref: '皮 p.28〜29 / Q p.168〜169 / 葉 p.36' },
+  { id: 'kashiwa', n: 'カシワ', g: 'kou', v: 'ask',
+    leaf: '落葉。とても大きく、ふちが大きく波打つ。冬も枯れ葉が枝に残る。',
+    bark: '縦に深く裂ける。',
+    form: 'ナラの仲間(一覧の「ナラ」に入れるかは事務所に確認)。',
+    sim: 'ミズナラ: 葉が小さく、ギザギザがとがる。',
+    ref: '皮 p.36 / Q p.49 / 葉 p.16' },
+
+  { id: 'kuri', n: 'クリ', a: 'ヤマグリ', g: 'kou', v: 'zatsu',
+    leaf: '落葉。細長く、ギザギザの先が針のようになり、先まで緑色。',
+    bark: '縦に深く裂ける。',
+    form: 'トゲのあるイガの実がなる。',
+    sim: 'クヌギ: 葉がよく似る(ギザギザの先が白っぽい)・ドングリがなる。',
+    ref: '皮 p.36 / Q p.153 / 葉 p.17' },
+  { id: 'sakura', n: 'サクラ類', a: 'ヤマザクラ・ソメイヨシノ', g: 'kou', v: 'zatsu',
+    leaf: '落葉。細かいギザギザ。葉柄の上の方に小さなつぶ(蜜腺)がある。',
+    bark: '横長の皮目(横すじ)が目立ち、つやがある。',
+    form: '春に花が咲く。',
+    sim: 'カンバ類: 樹皮が白い。',
+    ref: '皮 p.46〜48 / Q p.110〜111 / 葉 p.59〜61' },
+  { id: 'kaede', n: 'カエデ類', a: 'モミジ・イロハモミジ', g: 'kou', v: 'zatsu',
+    leaf: '落葉。手のひらのように切れ込む。向かい合ってつく(対生)。',
+    bark: '灰色でなめらか〜縦すじ。樹皮ではイロハモミジとオオモミジは分けられない。',
+    form: '秋に赤や黄色になる。',
+    sim: '—',
+    ref: '皮 p.55〜58 / Q p.180〜181 / 葉 p.214〜223' },
+  { id: 'shii', n: 'シイ類', a: 'スダジイ・ツブラジイ・シイノキ', g: 'kou', v: 'zatsu',
+    leaf: '常緑。ふちはなめらか(上の方に浅いギザギザのこともある)。葉の裏が金茶色。',
+    bark: '若木はなめらか、老木は縦に深く裂ける。',
+    form: '暖かい林で、こんもりした大木になる。',
+    sim: 'カシ類: 葉裏は金茶色にならない。',
+    ref: '皮 p.69 / Q p.91 / 葉 p.92' },
+  { id: 'kusunoki', n: 'クスノキ', g: 'kou', v: 'zatsu',
+    leaf: '常緑。ふちはなめらかで波打つ。根元から 3 本の葉脈が目立つ。ちぎると樟脳のにおい。',
+    bark: '茶色で、縦に細かく裂ける。',
+    form: '社寺や公園の大木。',
+    sim: '—',
+    ref: '皮 p.72 / 葉 p.104' },
+  { id: 'shide', n: 'シデ類', a: 'イヌシデ・アカシデ・クマシデ', g: 'kou', v: 'zatsu',
+    leaf: '落葉。細かい二重のギザギザ。葉脈がまっすぐ平行に並ぶ。',
+    bark: '灰色でなめらか。縦にすじ模様が入る。',
+    form: '里山の雑木林に多い。',
+    sim: 'ブナ: ふちが波打つ。',
+    ref: '皮 p.30〜31 / Q p.147 / 葉 p.44〜45' },
+  { id: 'urushi', n: 'ウルシ・ハゼノキ', a: 'ヤマウルシ・ツタウルシ', g: 'kou', v: 'warn',
+    leaf: '落葉。小さな葉が羽のように並ぶ(複葉)。秋に真っ赤になる。',
+    bark: '灰色で、縦すじ。',
+    form: '林の縁・伐った跡に多い。',
+    sim: '<b>さわるとかぶれる。</b>手袋・長袖で。伐った枝を燃やした煙でもかぶれる。',
+    ref: 'Q p.144 / 葉 p.248〜249' },
+  { id: 'take', n: '竹', a: 'マダケ・モウソウチク・ハチク', g: 'take', v: 'zatsu',
+    leaf: '細長い葉。幹は中が空洞で節がある。',
+    bark: '—',
+    form: '竹林。',
+    sim: '3 冊の本には載っていない。当社では売れる木にしない(処分)。',
+    ref: '本に無し' },
+];
+const TREE_BY = Object.fromEntries(TREES.map(t => [t.id, t]));
+const TREE_V = { sell: '売れる木', ask: '一覧に無い・事務所に確認', zatsu: '雑木(処分)', warn: 'かぶれる・注意' };
+
+/* 質問で絞る: 葉で 4 つ → 葉のつき方・ふち。冬で葉が見えないときは樹皮で。 */
+const TREE_Q = {
+  root: { q: 'まず、葉の形は?', o: [
+    ['needle', '🌲 針のような細い葉', 'マツ・スギ・モミ・カラマツなど'],
+    ['scale', '🌿 うろこが重なったような葉', 'ヒノキ・サワラ・アスナロ(ヒバ)'],
+    ['broad', '🍃 平たく広い葉', 'ケヤキ・ナラ・カシ・サクラなど'],
+    ['take', '🎋 竹', ''],
+    ['bark', '🪵 冬で葉が無い・高くて葉が見えない', '樹皮で見当をつける'],
+  ] },
+  needle: { q: '針の葉のつき方は?', o: [
+    ['@akamatsu,kuromatsu', '2 本ずつ束になっている', 'マツ。葉先が痛くなければアカマツ、痛ければクロマツ'],
+    ['@karamatsu', '短い枝に何十本も束になる・柔らかい', '冬は葉を落とす'],
+    ['@sugi', '短い鎌のような葉が枝をぐるりと囲む', ''],
+    ['needleFlat', '平たい葉が枝の左右に並ぶ', 'モミ・ツガ・カヤなど'],
+    ['@kouyamaki', '太い葉が傘の骨のように輪になる', ''],
+  ] },
+  needleFlat: { q: '枝(葉のついている細い枝)の色は?', o: [
+    ['@kaya', '緑色', 'カヤ(さわると痛い)・イヌガヤ / イチイ(痛くない)'],
+    ['@momi,tsuga,todomatsu', '茶色', 'モミ(葉先が 2 つ)・ツガ(葉が短く先がくぼむ)'],
+  ] },
+  scale: { q: '葉の裏の白い線は、何の字に見える?', o: [
+    ['@hinoki', '「Y」', ''],
+    ['@sawara', '「X」', '葉先がとがる'],
+    ['@asunaro', '「W」・葉が大きく厚い', ''],
+    ['@hinoki,sawara,asunaro', 'わからない', '3 つを並べて見る'],
+  ] },
+  broad: { q: '冬も葉が緑のまま?', o: [
+    ['ever', '冬も緑(常緑・葉が厚くつやがある)', 'カシ・シイ・クスノキなど'],
+    ['deci', '秋に落ちる(落葉・葉が薄い)', 'ケヤキ・ナラ・クヌギ・サクラなど'],
+    ['broadAll', 'わからない', ''],
+  ] },
+  broadAll: { q: '葉の形は?', o: [
+    ['ever', '厚くてつやがある', ''],
+    ['deci', '薄くて柔らかい', ''],
+  ] },
+  ever: { q: '葉のふちは?', o: [
+    ['@arakashi,shirakashi,urajirogashi', 'ギザギザがある', 'カシ類(どれも売れる木)'],
+    ['@akagashi,shii,kusunoki', 'なめらか(ギザギザが無い)', 'アカガシ・シイ・クスノキ'],
+  ] },
+  deci: { q: '葉の形は?', o: [
+    ['@kaede', '手のひらのように切れ込む', 'カエデ・モミジ'],
+    ['@urushi', '小さな葉が羽のように並ぶ', '⚠ ウルシならかぶれる'],
+    ['@katsura,shinanoki', 'ハート形', 'カツラ・シナノキ'],
+    ['deciSaw', '切れ込みの無いふつうの形', ''],
+  ] },
+  deciSaw: { q: '葉のふちは?', o: [
+    ['@kunugi,kuri', '細長く、ギザギザの先が針のよう', 'クヌギ・クリ'],
+    ['@konara,mizunara,kashiwa', '大きなギザギザ・先の方が幅広', 'ナラ類'],
+    ['@buna', 'ゆるく波打つ(ギザギザでない)', ''],
+    ['@keyaki', 'ギザギザが弧を描く・先が長くとがる', ''],
+    ['@sakura,shide,kanba', '細かいギザギザ', 'サクラ・シデ・カンバ'],
+  ] },
+  bark: { q: '樹皮のようすは?', o: [
+    ['@sugi,hinoki,sawara,asunaro', '赤茶色で縦に細く繊維状に裂ける', 'スギ・ヒノキ類(引くと長くはがれればヒノキ)'],
+    ['@akamatsu,kuromatsu,tsuga,karamatsu', '網目・亀の甲のように裂ける', 'マツ・ツガ・カラマツ(幹の上が赤ければアカマツ)'],
+    ['@konara,mizunara,kunugi,kuri,kashiwa', '灰色で縦に深く・不規則に裂ける', 'ナラ・クヌギ・クリ'],
+    ['@arakashi,shirakashi,buna,shide', '灰色でなめらか', 'カシ・ブナ・シデ(樹皮では分けにくい)'],
+    ['@sakura,kanba', '横向きのすじ(皮目)が目立つ', 'サクラ・カンバ(白ければシラカバ)'],
+    ['@keyaki', 'うろこ状にはがれてまだら', 'ケヤキの老木'],
+  ] },
+  take: { q: '', o: [] },
+};
+const TREE_QNAME = { root: '葉の形', needle: '針の葉', needleFlat: '平たい針', scale: 'うろこの葉', broad: '広い葉', broadAll: '広い葉', ever: '常緑', deci: '落葉', deciSaw: 'ふつうの形', bark: '樹皮', take: '竹' };
+let trPath = ['root'];
+let trMode = 'q', trFilt = 'all';
+
+function treeCard(t) {
+  const esc = x => String(x).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const row = (k, v) => v && v !== '—' ? `<dt>${k}</dt><dd>${k === '似た木' ? v : esc(v)}</dd>` : '';
+  return `<div class="trCard" data-tree="${t.id}"><h5>${esc(t.n)}${t.a ? `<small>(${esc(t.a)})</small>` : ''}<span class="trBadge ${t.v}">${TREE_V[t.v]}</span></h5>
+<dl>${row('葉', t.leaf)}${row('樹皮', t.bark)}${row('樹形', t.form)}${row('似た木', t.sim)}</dl><div class="trRef">📖 ${esc(t.ref)}</div></div>`;
+}
+function treeRenderQ(box = $('#trQ')) {
+  const cur = trPath[trPath.length - 1];
+  const crumb = trPath.length > 1 ? `<p class="trCrumb">${trPath.map(k => TREE_QNAME[k] || '').filter(Boolean).join(' › ')}</p>` : '';
+  const back = trPath.length > 1 ? '<div class="row"><button class="btn trBack" data-trback="1" type="button">◀ ひとつ戻る</button><button class="btn trBack" data-trback="all" type="button">最初から</button></div>' : '';
+  if (cur.startsWith('@')) {
+    const ids = cur.slice(1).split(',');
+    box.innerHTML = crumb + back + `<h4>候補は ${ids.length} 種</h4>` + ids.map(id => treeCard(TREE_BY[id])).join('');
+    return;
+  }
+  if (cur === 'take') { box.innerHTML = crumb + back + treeCard(TREE_BY.take); return; }
+  const node = TREE_Q[cur];
+  box.innerHTML = crumb + back + `<h4>${node.q}</h4>` + node.o.map(([to, t, sub]) =>
+    `<button class="btn trOpt" data-trto="${to}" type="button">${t}${sub ? `<small>${sub}</small>` : ''}</button>`).join('');
+}
+function kataOf(s) { return s.replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60)); }
+function treeRenderList() {
+  const q = kataOf(($('#trFind').value || '').trim());
+  const list = TREES.filter(t => {
+    if (trFilt === 'sell' && t.v !== 'sell') return false;
+    if (trFilt === 'other' && t.v === 'sell') return false;
+    if (trFilt === 'shin' && t.g !== 'shin') return false;
+    if (trFilt === 'kou' && t.g !== 'kou') return false;
+    if (q && !kataOf(t.n + ' ' + (t.a || '')).includes(q)) return false;
+    return true;
+  });
+  $('#trCount').textContent = list.length + ' 種' + (list.length ? '' : '(名前を変えて探してください)');
+  $('#trCards').innerHTML = list.map(treeCard).join('');
+}
+function treeOpen() {
+  $$('#trMode [data-trmode]').forEach(b => b.classList.toggle('on', b.dataset.trmode === trMode));
+  $('#trQ').hidden = trMode !== 'q';
+  $('#trList').hidden = trMode !== 'list';
+  $('#trKotsu').hidden = trMode !== 'kotsu';
+  if (trMode === 'q') treeRenderQ(); else if (trMode === 'list') treeRenderList(); else kotsuRender();
+}
+$('#trMode').addEventListener('click', e => { if (e.target.closest('#trCamBtn')) { trCamOpen(); return; } const b = e.target.closest('[data-trmode]'); if (!b) return; trMode = b.dataset.trmode; treeOpen(); });
+$('#trQ').addEventListener('click', e => {
+  const o = e.target.closest('[data-trto]');
+  if (o) { trPath.push(o.dataset.trto); treeRenderQ(); $('#sheet').scrollTop = 0; return; }
+  const b = e.target.closest('[data-trback]');
+  if (b) { if (b.dataset.trback === 'all') trPath = ['root']; else if (trPath.length > 1) trPath.pop(); treeRenderQ(); $('#sheet').scrollTop = 0; }
+});
+$('#trFilt').addEventListener('click', e => { const b = e.target.closest('[data-trf]'); if (!b) return; trFilt = b.dataset.trf; $$('#trFilt [data-trf]').forEach(x => x.classList.toggle('on', x === b)); treeRenderList(); });
+let trFindTimer = 0;
+$('#trFind').addEventListener('input', () => { clearTimeout(trFindTimer); trFindTimer = setTimeout(treeRenderList, 150); });
+window.__tree = { TREES, TREE_Q, open: () => showSheet('tree') };
+
+/* ---------- 伐採・作業道のコツ(本で補う。伐=伐木造材とチェーンソーワーク・大=大橋慶三郎 道づくりのすべて・点=図解 作業道の点検・診断、補修技術) ---------- */
+const KOTSU = [
+  { h: '🪓 伐る前', it: [
+    ['退避場所と逃げ道を先に決め、足元を平らに踏み固める', '伐 p.78'],
+    ['倒す木の高さの 2 倍の円の中に人を入れない(法令)。本は 2.5 倍をすすめる。同じ斜面の上と下で同時に作業しない', '伐 p.75・p.217'],
+    ['合図を決めて全員に伝え、みんなが離れたのを確かめてから倒す', '伐 p.216〜217'],
+    ['チャップス・チェーンソーブーツ・ヘルメット・イヤマフ・顔の網は必ず。けがの 7 割は脚', '伐 p.60〜61'],
+    ['チェーンソーを使う人は特別教育(学科 9 時間・実技 9 時間)を受けている人だけ', '伐 p.210'],
+  ] },
+  { h: '🌲 倒し方', it: [
+    ['受け口の深さは根元の直径の 1/4。斜めの切り込みは 30〜45°', '伐 p.85'],
+    ['追い口は受け口の下の切り込みから、直径の 15〜20% 上に入れる。受け口より下に入れると割れて跳ねる', '伐 p.94〜95・p.152'],
+    ['ツル(残す所)の厚さは直径の 1/10 が目安。スギはヒノキの倍以上厚く残す。厚い側へずれて倒れる', '伐 p.96'],
+    ['受け口の両端にオノ目(隅切り)を入れると、根元が裂けず材の値段が下がらない(売れる木では特に)', '伐 p.88'],
+    ['傾いた木・重い側(谷側)へ倒す木は追いヅル切り', '伐 p.106〜107'],
+  ] },
+  { h: '⚠ かかり木', it: [
+    ['してはいけない 5 つ: かかられた木を伐る・別の木を浴びせて倒す・根元を玉切り・肩にかついで回す・登って枝を切る', '伐 p.211〜213'],
+    ['胸の高さの直径 20cm 以上は牽引具(チルホールなど)、20cm 未満は木回しで外す。重機が使えれば重機で引く', '伐 p.212〜213'],
+    ['すぐ外せないときは縄張り・標識で立入禁止にする', '伐 p.212・p.216'],
+  ] },
+  { h: '🪵 枝払い・玉切り', it: [
+    ['枝払いは山側に立ち、根元から先へ。長い枝は 2 回に分けて切る', '伐 p.119'],
+    ['玉切りは斜面の下側に立たない。宙に浮いた所は下から少し切ってから上から一気に', '伐 p.126〜127'],
+    ['チェーンソーは続けて 10 分以内。下草や小枝払いには使わない(振動障害)', '伐 p.214〜215'],
+  ] },
+  { h: '🛣 作業道の通し方', it: [
+    ['幹線は尾根、支線は中腹のタナ(平らな所)。山腹では傾きが変わる線の上を通す', '大 p.54・p.80'],
+    ['土を動かすだけで通せる斜面は 1:1.5(約 34°)まで。限界は出っ張った地形で 1:1.3(約 38°)', '大 p.64'],
+    ['危ない区間が全体の 7% を越えたら、ルートを見直す', '大 p.81'],
+    ['道幅は本線 2.5m・支線 2.2m・最低 2m。機械の幅は道幅の 0.7 倍まで', '大 p.54・p.99、点 p.100'],
+    ['伐るのは道幅だけ。道の下の木は伐らない(根が路肩を支える)。伐った株の根は 5 年で 4 割、10 年で 1/10 に弱る', '大 p.94〜95・p.102'],
+  ] },
+  { h: '⛏ 切土・盛土・路肩', it: [
+    ['切土の高さは 1.4m 未満で直に切る。地質が悪ければ 70cm 以下。2m を越えるなら法面の下に構造物', '大 p.99・p.102、点 p.37'],
+    ['切る土と盛る土は 7:3 くらい', '大 p.103'],
+    ['盛土の勾配は 1:1.2〜1:1.5(本で違う。点は 1:1.4〜1.5 以上にゆるく)', '大 p.104〜105、点 p.14・p.92'],
+    ['路肩の丸太組: 横木は 1.0m(できれば 1.5m)、積む高さ 0.7m', '大 p.103〜109'],
+  ] },
+  { h: '💧 勾配・排水', it: [
+    ['中腹の道の縦断勾配は 6〜7%。10% を越えると 5cm の石が流れ、12% を越えたら舗装した方が得', '大 p.113・p.119、点 p.59'],
+    ['路面は谷側へ 4〜5% 傾ける', '点 p.93'],
+    ['横断溝は使わず、尾根で下げ谷で上げる縦断の凸凹と外カーブで、20m ごとくらいに水を逃がす', '点 p.23・p.87、大 p.113'],
+    ['洗い越しは上下流 3m に丸太組の土砂留め、路面を 3% 傾ける。砕石は 5〜8cm', '大 p.118〜119'],
+    ['雨の季節の前と後に年 2 回は点検する', '点 p.51〜56'],
+  ] },
+  { h: '↩ ヘアピンカーブ', it: [
+    ['ヘアピンは尾根の 25〜30° まで。半径 6m なら下側を 1.0m 広げる', '大 p.121〜134(数表 p.129)'],
+  ] },
+];
+function kotsuRender() {
+  $('#trKotsu').innerHTML = '<p class="note" style="margin:8px 0">本: <b>伐</b>=伐木造材とチェーンソーワーク(全国林業改良普及協会) / <b>大</b>=大橋慶三郎 道づくりのすべて / <b>点</b>=図解 作業道の点検・診断、補修技術。作業道の数値は著者の山での実績で、国の基準ではありません。</p>' + KOTSU.map((s, i) => `<details class="trK"${i === 0 ? ' open' : ''}><summary>${s.h}</summary><ul>${s.it.map(([t, r]) => `<li>${t}<span class="trRef"> 📖 ${r}</span></li>`).join('')}</ul></details>`).join('');
+}
+
+/* ---------- カメラで見比べる: 上にカメラ、下に質問。撮った写真は端末に保存(位置・候補つきの名前) ---------- */
+let trStream = null;
+async function trCamOpen() {
+  const ov = $('#trCam'); ov.hidden = false; trPath = ['root']; trCamQ();
+  $('#trCamMsg').textContent = 'カメラを起動しています…';
+  try {
+    trStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 } }, audio: false });
+    $('#trCamVideo').srcObject = trStream; $('#trCamMsg').textContent = '葉・樹皮・木の全体を写しながら、下の質問に答えます';
+  } catch (e) { $('#trCamMsg').textContent = 'カメラが使えません(' + (e && e.name || e) + ')。質問だけで絞れます'; }
+}
+function trCamClose() { $('#trCam').hidden = true; if (trStream) { trStream.getTracks().forEach(t => t.stop()); trStream = null; } $('#trCamVideo').srcObject = null; if (openSheet === 'tree') treeOpen(); }
+function trCamQ() {
+  // 質問の欄はシートと同じ作りを使い回す(#trCamQ に描く)
+  treeRenderQ($('#trCamQ'));
+}
+function trShoot() {
+  const v = $('#trCamVideo'); if (!v.videoWidth) { $('#trCamMsg').textContent = 'カメラの映像がまだありません'; return; }
+  const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+  const g = c.getContext('2d'); g.drawImage(v, 0, 0);
+  const cur = trPath[trPath.length - 1];
+  const cand = cur.startsWith('@') ? cur.slice(1).split(',').map(id => TREE_BY[id].n).join('・') : '';
+  const d = new Date(), p2 = x => String(x).padStart(2, '0');
+  const stamp = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+  const ll = curLL;
+  const line = `${stamp}${ll ? `  ${ll.lat.toFixed(6)}, ${ll.lon.toFixed(6)}` : ''}${cand ? '  候補: ' + cand : ''}`;
+  const fs = Math.max(18, Math.round(c.width / 40));
+  g.font = `bold ${fs}px sans-serif`; g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, c.height - fs * 1.8, c.width, fs * 1.8);
+  g.fillStyle = '#fff'; g.fillText(line, fs * 0.5, c.height - fs * 0.55);
+  c.toBlob(b => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b);
+    a.download = `樹木_${stamp.replace(/[ :]/g, '').replace(/-/g, '')}${cand ? '_' + cand.replace(/・/g, '-') : ''}.jpg`;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    $('#trCamMsg').textContent = '写真を保存しました(ダウンロード)。迷う木は LINE で事務所へ';
+  }, 'image/jpeg', 0.88);
+}
+$('#trCamClose').addEventListener('click', trCamClose);
+$('#trShoot').addEventListener('click', trShoot);
+$('#trCamQ').addEventListener('click', e => {
+  const o = e.target.closest('[data-trto]');
+  if (o) { trPath.push(o.dataset.trto); trCamQ(); $('#trCamQ').scrollTop = 0; return; }
+  const b = e.target.closest('[data-trback]');
+  if (b) { if (b.dataset.trback === 'all') trPath = ['root']; else if (trPath.length > 1) trPath.pop(); trCamQ(); $('#trCamQ').scrollTop = 0; }
+});
+window.__tree.kotsu = KOTSU;
 
 /* ---------- 基準点 ---------- */
 let points = []; // {name,X,Y,H}
