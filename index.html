@@ -158,7 +158,24 @@ button{font:inherit;color:inherit}
 #sgPrevMsg{color:#fff;font-size:13px;padding:8px 12px 0;margin:0;overflow-wrap:anywhere}
 #sgPrevBtns{display:flex;gap:8px;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 14px)}
 #sgPrevBtns button{flex:1;min-width:0;border:0;border-radius:12px;padding:14px 6px;font-weight:700;font-size:15px;background:#fff;color:#1d2b3a}
-#sgPrevBtns #sgShare{background:#06c755;color:#fff}
+#sgMode .btn{flex:1;min-width:0;padding:10px 4px}
+#sgFCo .btn{flex:1;min-width:0;padding:8px 2px;font-size:13px;min-height:40px}
+#sgFSite{width:100%;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;margin-top:8px;background:#fff}
+.sgCoH{font-size:15px;margin:16px 0 0;padding:6px 10px;background:var(--navy);color:#fff;border-radius:8px}
+.sgSiteH{font-size:14px;margin:10px 0 0;overflow-wrap:anywhere}
+.sgDayH{font-size:12.5px;color:var(--muted);margin:8px 0 4px}
+.sgGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.sgGrid button{position:relative;border:0;padding:0;background:#ddd;aspect-ratio:1;border-radius:6px;overflow:hidden;cursor:pointer}
+.sgGrid img{width:100%;height:100%;object-fit:cover;display:block}
+.sgGrid span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+#sgView{position:fixed;inset:0;z-index:3100;background:#000;display:flex;flex-direction:column}
+#sgView[hidden]{display:none}
+#sgVImg{flex:1;min-height:0;width:100%;object-fit:contain}
+#sgVCap{color:#fff;font-size:13px;margin:0;padding:8px 12px 0;white-space:pre-line;overflow-wrap:anywhere}
+#sgVBtns{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px 10px calc(env(safe-area-inset-bottom,0px) + 14px)}
+#sgVBtns button{min-width:0;border:0;border-radius:10px;padding:12px 2px;font-weight:700;font-size:14px;background:#fff;color:#1d2b3a}
+#sgVBtns button:disabled{opacity:.35}
+#sgVBtns #sgVDel{background:#ffe1dc;color:#8a1c0d}
 #trCamVideo{width:100%;height:46dvh;object-fit:cover;background:#111;flex:none}
 #trCamTop{position:absolute;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px;background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,0));color:#fff;font-size:13px}
 #trCamTop span{flex:1}
@@ -456,7 +473,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 </div>
   </div>
   <button id="opSkip" type="button">とばす</button>
-  <div id="opFoot">v0.4.32 試験中 ・ 株式会社ネクサス</div>
+  <div id="opFoot">v0.4.33 試験中 ・ 株式会社ネクサス</div>
 </div>
 <script>
   (function () {
@@ -504,7 +521,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 <!-- 点検画面(案C 点検つき型。2026-11-23 社長決定)。開くたびに 4 項目を点検し、駄目な所は理由と直し方を出す。全部そろえば自動で地図へ -->
 <div id="splash">
   <div class="sp-head">
-    <div><div class="sp-ttl">ECP基準点ナビ</div><div class="sp-ver" id="spVer">v0.4.32 試験中 ・ 株式会社ネクサス</div></div>
+    <div><div class="sp-ttl">ECP基準点ナビ</div><div class="sp-ver" id="spVer">v0.4.33 試験中 ・ 株式会社ネクサス</div></div>
   </div>
   <div class="sp-cat"><img class="catHead" src="img/cat_head.png" alt="" style="width:64px;height:64px"><span id="spCatMsg">準備しています…</span></div>
   <ul class="sp-list">
@@ -695,7 +712,9 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
     <p class="note">樹皮だけで決められる木は少ないので、葉(落ち葉)・樹皮・樹形を合わせて見ます(皮 p.4)。売れる木の一覧は当社の決まり(スギ・ヒノキ・アカマツ・クロマツ・カラマツ・ヒバ・トドマツ・ケヤキ・ナラ・クヌギ・カシ・ブナ・カツラ・シナノキ・カンバ)です。実際に売るかどうかは、発注者の発生材の扱いを事務所で確かめてから決めます。迷う木は、葉・樹皮・全体の写真を撮って事務所へ。</p>
   </section>
   <section data-sheet="shin">
-    <p class="note">作業の進み具合を写真で残します。写真に<b>会社・現場名・作業・日時・位置</b>を焼き込み、同じ並びの名前を付けてスマホに保存します。撮ったあとの「LINE などへ送る」で工事部 LINE を選ぶと、そのまま送れます。</p>
+    <p class="note">作業の進み具合を写真で残します。写真に<b>会社・現場名・作業・日時・位置</b>を焼き込み、アプリの中に残します。「アルバム」で会社・現場ごとに見られ、フォルダに仕分けて保存できます。LINE に来ている写真も取り込めます。</p>
+    <div class="row" id="sgMode" style="margin-top:8px"><button class="btn on" data-sgm="take" type="button">📷 撮る・取り込む</button><button class="btn" data-sgm="album" type="button">🖼 アルバム<span id="sgCnt"></span></button></div>
+    <div id="sgTake">
     <span class="sgLab">会社</span>
     <div class="row" id="sgCo"><button class="btn" data-co="ネクサス" type="button">ネクサス</button><button class="btn" data-co="フォレスト総建" type="button">フォレスト総建</button><button class="btn" data-co="伊賀林業" type="button">伊賀林業</button></div>
     <label class="sgLab" for="sgSite">現場名</label>
@@ -706,12 +725,24 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
     <div class="sgChips" id="sgWorks"></div>
     <label class="sgLab" for="sgMemo">メモ(書かなくてもよい)</label>
     <input class="sgIn" id="sgMemo" type="text" placeholder="例: 北側の斜面" autocomplete="off" enterkeyhint="done">
-    <div class="row" style="margin-top:14px"><button class="btn primary" id="sgOpen" type="button">📷 写真を撮る</button><label class="btn filebtn">🖼 撮ってある写真を使う<input id="sgFile" type="file" accept="image/*"></label></div>
+    <div class="row" style="margin-top:14px"><button class="btn primary" id="sgOpen" type="button">📷 写真を撮る</button><label class="btn filebtn">📥 LINE などの写真を取り込む<input id="sgFile" type="file" accept="image/*" multiple></label></div>
+    <label class="note" style="display:block;margin-top:8px"><input type="checkbox" id="sgDl" checked> 撮るたびに、スマホの「ダウンロード」にも 1 枚ずつ保存する</label>
     <p id="sgMsg" class="msg"></p>
     <p id="sgLog"></p>
-    <details class="fhelp"><summary>まとめ方について</summary>
-    <p class="note">写真の名前は「進捗_会社_現場名_日付_時刻_作業.jpg」です。工事部 LINE に送ると、写真の下の帯と一緒に送る文で、どの会社のどの現場かが分かります。現場名は、同じ現場ならいつも同じ書き方にしてください(前に入れた名前は下のボタンで選べます)。入れた現場名はこのスマホの中だけに残ります。</p>
+    <details class="fhelp"><summary>LINE に来ている写真の取り込み方</summary>
+    <p class="note">① LINE で写真を開き、下の「↓(保存)」を押してスマホに保存します(何枚もあるときは、写真を長押し →「保存」でまとめて保存できます)。② ここで会社・現場名・作業を選び、「LINE などの写真を取り込む」を押して、保存した写真を選びます(まとめて選べます)。取り込んだ写真にも同じ帯が付きます。日時は写真の日時で、位置は入りません。</p>
     </details>
+    </div>
+    <div id="sgAlbum" hidden>
+      <div class="row" id="sgFCo" style="margin-top:10px"><button class="btn on" data-fco="" type="button">すべて</button><button class="btn" data-fco="ネクサス" type="button">ネクサス</button><button class="btn" data-fco="フォレスト総建" type="button">フォレスト</button><button class="btn" data-fco="伊賀林業" type="button">伊賀林業</button></div>
+      <select id="sgFSite" aria-label="現場名で絞る"><option value="">現場: すべて</option></select>
+      <div class="row" style="margin-top:10px"><button class="btn primary" id="sgExport" type="button">📁 フォルダに仕分けて保存</button></div>
+      <p id="sgAMsg" class="msg"></p>
+      <div id="sgList"></div>
+      <details class="fhelp" style="margin-top:12px"><summary>フォルダの分かれ方</summary>
+      <p class="note">「進捗写真 › 会社 › 現場名 › 日付」のフォルダに分けて保存します。上で会社・現場を絞ると、その分だけ保存します。保存先のフォルダを選べるスマホでは選んだ所へ直接入れ(同じ名前の写真は飛ばします)、選べないスマホでは同じ分かれ方の ZIP を 1 つ保存します。写真はこのスマホのアプリの中にあり、アプリのデータを消すと無くなるので、ときどきフォルダに保存してください。</p>
+      </details>
+    </div>
   </section>
 </div>
 
@@ -719,8 +750,9 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
   <video id="sgVideo" playsinline muted autoplay></video>
   <div id="sgTop"><span id="sgCamMsg"></span><button id="sgClose" type="button">閉じる</button></div>
   <button id="sgShoot" type="button" aria-label="写真を撮って保存">📸</button>
-  <div id="sgPrev" hidden><img id="sgImg" alt="撮った写真"><p id="sgPrevMsg"></p><div id="sgPrevBtns"><button id="sgShare" type="button">📤 LINE などへ送る</button><button id="sgNext" type="button">📷 次を撮る</button><button id="sgDone" type="button">終わる</button></div></div>
+  <div id="sgPrev" hidden><img id="sgImg" alt="撮った写真"><p id="sgPrevMsg"></p><div id="sgPrevBtns"><button id="sgNext" type="button">📷 次を撮る</button><button id="sgToAlbum" type="button">🖼 アルバム</button><button id="sgDone" type="button">終わる</button></div></div>
 </div>
+<div id="sgView" hidden><img id="sgVImg" alt="写真"><p id="sgVCap"></p><div id="sgVBtns"><button id="sgVPrev" type="button" aria-label="前の写真">◀</button><button id="sgVNext" type="button" aria-label="次の写真">▶</button><button id="sgVSave" type="button">保存</button><button id="sgVDel" type="button">消す</button><button id="sgVClose" type="button">閉じる</button></div></div>
 <div id="trCam" hidden>
   <video id="trCamVideo" playsinline muted autoplay></video>
   <div id="trCamTop"><span id="trCamMsg"></span><button id="trCamClose" type="button">閉じる</button></div>
@@ -788,8 +820,8 @@ function main() {
    iPhone の向き(コンパス)の許可・地図の部品をアプリと一緒に置く・タイル保存に上限。
    座標変換(latlon2xy・xy2latlon)と現地合わせ(alignPoints・calApply)の式は v0.1 のまま(検算済み)。
    ============================================================ */
-const VERSION = 'v0.4.32(2026-12-20)試験中';
-window.__knVer = 'v0.4.32';
+const VERSION = 'v0.4.33(2026-12-20)試験中';
+window.__knVer = 'v0.4.33';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1452,6 +1484,11 @@ window.__tree.kotsu = KOTSU;
 
 /* ---------- 進捗写真(v0.4.32): 会社・現場名・作業を選んで撮り、写真に焼き込んで保存。共有で工事部 LINE へ(送るのは本人) ----------
    現場名はこのスマホの中(localStorage)だけに持つ。公開しているこのページには現場名を入れない */
+/* v0.4.33 写真はアプリの中(IndexedDB の別の箱 kijun-navi-photos)に残す。1 枚 = { id, co, site, work, memo, t, day, name, blob, thumb, src } */
+function sgDb() { return new Promise((res, rej) => { const r = indexedDB.open('kijun-navi-photos', 1); r.onupgradeneeded = () => r.result.createObjectStore('p', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function sgDbPut(rec) { const db = await sgDb(); return new Promise((res, rej) => { const t = db.transaction('p', 'readwrite'); t.objectStore('p').put(rec); t.oncomplete = res; t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }); }
+async function sgDbAll() { const db = await sgDb(); return new Promise((res, rej) => { const r = db.transaction('p').objectStore('p').getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => rej(r.error); }); }
+async function sgDbDel(id) { const db = await sgDb(); return new Promise(res => { const t = db.transaction('p', 'readwrite'); t.objectStore('p').delete(id); t.oncomplete = res; t.onerror = res; }); }
 const SG_WORK = ['着手前', '伐採', '伐根', '集積', '搬出', '作業道', '床掘', '型枠', '配筋', '打設', '完了'];
 const sgGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const sgSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 無視 */ } };
@@ -1467,7 +1504,8 @@ function sgRender() {
   $('#sgWorks').innerHTML = SG_WORK.map(x => `<button class="btn sgChip" type="button" data-work="${x}">${x}</button>`).join('');
   const t = sgGet('kn.sgLog', {})[sgDay(new Date())] || {};
   const ks = Object.keys(t);
-  $('#sgLog').textContent = ks.length ? '今日このスマホで撮った写真\n' + ks.map(k => `・${k.replace('|', ' ／ ')}: ${t[k]} 枚`).join('\n') : '';
+  $('#sgLog').textContent = ks.length ? '今日このスマホで入れた写真\n' + ks.map(k => `・${k.replace('|', ' ／ ')}: ${t[k]} 枚`).join('\n') : '';
+  sgCount();
 }
 function sgInfo() {
   const site = $('#sgSite').value.trim(), work = $('#sgWork').value.trim(), memo = $('#sgMemo').value.trim();
@@ -1499,7 +1537,10 @@ function sgCompose(src, w, h, info, date, withPos) {
   });
   const name = ['進捗', sgClean(info.co), sgClean(info.site), sgDay(date).replace(/-/g, ''), `${sgP2(date.getHours())}${sgP2(date.getMinutes())}${sgP2(date.getSeconds())}`, sgClean(info.work)].filter(Boolean).join('_') + '.jpg';
   const text = `【進捗】${lines[0]}\n${stamp}${info.memo ? '\n' + info.memo : ''}`;
-  return new Promise(res => c.toBlob(b => res({ blob: b, name, text, lines, small, W, H }), 'image/jpeg', 0.88));
+  const tk = Math.min(1, 360 / Math.max(W, H)), tc = document.createElement('canvas'); tc.width = Math.round(W * tk); tc.height = Math.round(H * tk);
+  tc.getContext('2d').drawImage(c, 0, 0, tc.width, tc.height);
+  const jpg = (cv, q) => new Promise(res => cv.toBlob(res, 'image/jpeg', q));
+  return Promise.all([jpg(c, 0.88), jpg(tc, 0.7)]).then(([blob, thumb]) => ({ blob, thumb, name, text, lines, small, W, H, t: date.getTime(), day: sgDay(date) }));
 }
 function sgRemember(info) {
   const all = sgGet('kn.sgSites', {}); const a = (all[info.co] || []).filter(x => x !== info.site); a.unshift(info.site); all[info.co] = a.slice(0, 12); sgSet('kn.sgSites', all);
@@ -1510,12 +1551,19 @@ function sgSaveFile(r) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(r.blob); a.download = r.name;
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
 }
-function sgCanShare(r) { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([r.blob], r.name, { type: 'image/jpeg' })] })); } catch { return false; } }
-function sgShowPrev(r, info) {
-  sgLast = r; sgRemember(info); sgSaveFile(r);
+// アプリの中に残す。同じ名前があれば _2・_3 を付ける
+async function sgStore(r, info, src) {
+  const all = await sgDbAll(); const names = new Set(all.map(x => x.name));
+  let name = r.name, k = 2; while (names.has(name)) name = r.name.replace(/\.jpg$/, `_${k++}.jpg`);
+  r.name = name;
+  const rec = { id: r.t + '_' + Math.random().toString(36).slice(2, 8), co: info.co, site: info.site, work: info.work, memo: info.memo, t: r.t, day: r.day, name, blob: r.blob, thumb: r.thumb, src };
+  await sgDbPut(rec); sgRemember(info); return rec;
+}
+async function sgShowPrev(r, info) {
+  try { await sgStore(r, info, 'cam'); } catch (e) { $('#sgCamMsg').textContent = 'アプリの中に保存できませんでした(' + (e && e.name || e) + ')。空きが足りないかもしれません'; }
+  sgLast = r; if ($('#sgDl').checked) sgSaveFile(r);
   const img = $('#sgImg'); if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src); img.src = URL.createObjectURL(r.blob);
-  const can = sgCanShare(r); $('#sgShare').hidden = !can;
-  $('#sgPrevMsg').textContent = `保存しました: ${r.name}` + (can ? '' : '(このスマホは直接送れません。保存した写真を LINE で送ってください)');
+  $('#sgPrevMsg').textContent = `アプリの中に保存しました: ${r.name}` + ($('#sgDl').checked ? '(スマホのダウンロードにも保存)' : '');
   $('#sgCam').hidden = false; $('#sgPrev').hidden = false; sgRender();
 }
 async function sgCamOpen() {
@@ -1530,37 +1578,140 @@ async function sgCamOpen() {
 function sgCamClose() {
   $('#sgCam').hidden = true; $('#sgPrev').hidden = true;
   if (sgStream) { sgStream.getTracks().forEach(t => t.stop()); sgStream = null; } $('#sgVideo').srcObject = null;
-  if (sgLast) msg('#sgMsg', `保存しました: ${sgLast.name}`, 'ok');
+  if (sgLast) msg('#sgMsg', `保存しました: ${sgLast.name}(アルバムで見られます)`, 'ok');
 }
 async function sgShoot() {
   const info = sgInfo(), v = $('#sgVideo'); if (!info) { sgCamClose(); return; }
   if (!v.videoWidth) { $('#sgCamMsg').textContent = 'カメラの映像がまだありません'; return; }
   sgShowPrev(await sgCompose(v, v.videoWidth, v.videoHeight, info, new Date(), true), info);
 }
-async function sgFromFile(f) {
-  const info = sgInfo(); if (!info || !f) return;
-  try {
-    const bmp = await createImageBitmap(f);
-    // 選んだ写真は、撮った日時(ファイルの日時)を焼き込み、位置は入れない(今いる所とは限らないため)
-    sgShowPrev(await sgCompose(bmp, bmp.width, bmp.height, info, new Date(f.lastModified || Date.now()), false), info);
-  } catch (e) { msg('#sgMsg', '写真を読めません: ' + (e && e.message || e), 'bad'); }
+// LINE などから保存してある写真を、まとめて取り込む。日時は写真(ファイル)の日時、位置は入れない(今いる所とは限らないため)
+async function sgImport(files) {
+  const info = sgInfo(); if (!info || !files.length) return;
+  let ok = 0, ng = 0;
+  for (let i = 0; i < files.length; i++) {
+    msg('#sgMsg', `取り込んでいます… ${i + 1} / ${files.length}`, '');
+    try {
+      const f = files[i], bmp = await createImageBitmap(f);
+      const r = await sgCompose(bmp, bmp.width, bmp.height, info, new Date(f.lastModified || Date.now()), false);
+      if (bmp.close) bmp.close();
+      await sgStore(r, info, 'in'); ok++;
+    } catch (e) { ng++; console.warn('取り込み失敗', e); }
+  }
+  msg('#sgMsg', `${ok} 枚を取り込みました` + (ng ? `(${ng} 枚は読めませんでした)` : '') + '。アルバムで見られます', ng && !ok ? 'bad' : 'ok');
+  sgRender();
 }
-async function sgShare() {
-  if (!sgLast) return;
-  try { await navigator.share({ files: [new File([sgLast.blob], sgLast.name, { type: 'image/jpeg' })], text: sgLast.text }); $('#sgPrevMsg').textContent = '送る画面を開きました。' + sgLast.name; }
-  catch (e) { if (!e || e.name !== 'AbortError') $('#sgPrevMsg').textContent = '送れませんでした。保存した写真を LINE で送ってください(' + sgLast.name + ')'; }
+/* ---- アルバム: 会社 › 現場名 › 日付 に分けて並べる ---- */
+let sgFCo = '', sgFSite = '', sgList = [], sgUrls = [], sgVIdx = -1, sgVUrl = '';
+const sgHm = t => { const d = new Date(t); return `${sgP2(d.getHours())}:${sgP2(d.getMinutes())}`; };
+async function sgCount() { try { const n = (await sgDbAll()).length; $('#sgCnt').textContent = n ? `(${n})` : ''; } catch { /* 無視 */ } }
+function sgSetMode(m) {
+  $$('#sgMode button').forEach(b => b.classList.toggle('on', b.dataset.sgm === m));
+  $('#sgTake').hidden = m !== 'take'; $('#sgAlbum').hidden = m !== 'album';
+  if (m === 'album') sgAlbumRender();
 }
+async function sgAlbumRender() {
+  let all = [];
+  try { all = (await sgDbAll()).sort((a, b) => b.t - a.t); } catch (e) { msg('#sgAMsg', 'アルバムを読めません(' + (e && e.name || e) + ')', 'bad'); }
+  $('#sgCnt').textContent = all.length ? `(${all.length})` : '';
+  $$('#sgFCo button').forEach(b => b.classList.toggle('on', b.dataset.fco === sgFCo));
+  const sites = [...new Set(all.filter(r => !sgFCo || r.co === sgFCo).map(r => r.site))];
+  if (sgFSite && !sites.includes(sgFSite)) sgFSite = '';
+  $('#sgFSite').innerHTML = '<option value="">現場: すべて</option>' + sites.map(x => `<option value="${esc(x)}"${x === sgFSite ? ' selected' : ''}>${esc(x)}</option>`).join('');
+  sgList = all.filter(r => (!sgFCo || r.co === sgFCo) && (!sgFSite || r.site === sgFSite));
+  const coOrd = ['ネクサス', 'フォレスト総建', '伊賀林業'], ci = c => { const i = coOrd.indexOf(c); return i < 0 ? 9 : i; };
+  sgList.sort((x, y) => ci(x.co) - ci(y.co) || x.site.localeCompare(y.site, 'ja') || y.t - x.t); // 会社 → 現場 → 新しい順(同じ見出しが 2 度出ないように)
+  sgUrls.forEach(u => URL.revokeObjectURL(u)); sgUrls = [];
+  if (!sgList.length) { $('#sgList').innerHTML = '<p class="note" style="margin-top:12px">写真はまだありません。「撮る・取り込む」で撮るか、LINE の写真を取り込んでください。</p>'; return; }
+  let html = '', co = null, site = null, day = null, open = false;
+  const cnt = {}; sgList.forEach(r => { const k = r.co + '|' + r.site; cnt[k] = (cnt[k] || 0) + 1; });
+  sgList.forEach((r, i) => {
+    if (r.co !== co) { if (open) html += '</div>'; open = false; co = r.co; site = null; day = null; html += `<h4 class="sgCoH">${esc(co)}</h4>`; }
+    if (r.site !== site) { if (open) html += '</div>'; open = false; site = r.site; day = null; html += `<h5 class="sgSiteH">📁 ${esc(site)}(${cnt[co + '|' + site]} 枚)</h5>`; }
+    if (r.day !== day) { if (open) html += '</div>'; day = r.day; html += `<p class="sgDayH">${day}</p><div class="sgGrid">`; open = true; }
+    const u = URL.createObjectURL(r.thumb || r.blob); sgUrls.push(u);
+    html += `<button type="button" data-pi="${i}" aria-label="${esc(r.work || '写真')} ${sgHm(r.t)}"><img src="${u}" alt="" loading="lazy"><span>${esc((r.work || '') + ' ' + sgHm(r.t))}${r.src === 'in' ? ' 📥' : ''}</span></button>`;
+  });
+  if (open) html += '</div>';
+  // 並びは 会社 → 現場 → 新しい日付 の順にそろえる
+  $('#sgList').innerHTML = html;
+}
+function sgViewShow(i) {
+  if (i < 0 || i >= sgList.length) return; sgVIdx = i; const r = sgList[i];
+  if (sgVUrl) URL.revokeObjectURL(sgVUrl); sgVUrl = URL.createObjectURL(r.blob); $('#sgVImg').src = sgVUrl;
+  $('#sgVCap').textContent = `${[r.co, r.site, r.work].filter(Boolean).join(' ／ ')}\n${r.day} ${sgHm(r.t)} ・ ${r.src === 'in' ? '取り込んだ写真' : 'アプリで撮影'}(${i + 1} / ${sgList.length})`;
+  $('#sgVPrev').disabled = i === 0; $('#sgVNext').disabled = i === sgList.length - 1;
+  $('#sgView').hidden = false;
+}
+function sgViewClose() { $('#sgView').hidden = true; if (sgVUrl) { URL.revokeObjectURL(sgVUrl); sgVUrl = ''; } $('#sgVImg').removeAttribute('src'); }
+/* ---- フォルダに仕分けて保存: 進捗写真/会社/現場名/日付/写真。フォルダを選べるスマホは直接、選べないスマホは ZIP 1 つ ---- */
+const sgPath = r => ['進捗写真', sgClean(r.co) || '会社なし', sgClean(r.site) || '現場なし', r.day];
+let sgCrcT = null;
+function sgCrc(u8) { if (!sgCrcT) { sgCrcT = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; sgCrcT[n] = c >>> 0; } } let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = sgCrcT[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+async function sgZip(list) { // 圧縮なしの ZIP(名前は UTF-8)
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  for (const r of list) {
+    const nm = enc.encode([...sgPath(r), r.name].join('/')), data = new Uint8Array(await r.blob.arrayBuffer()), crc = sgCrc(data), d = new Date(r.t);
+    const tm = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), dt = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, tm, true); h.setUint16(12, dt, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+    parts.push(h.buffer, nm, r.blob);
+    const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true); c.setUint16(12, tm, true); c.setUint16(14, dt, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    cen.push(c.buffer, nm); off += 30 + nm.length + data.length;
+  }
+  const cs = cen.reduce((a, b) => a + (b.byteLength ?? b.length), 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, list.length, true); e.setUint16(10, list.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, e.buffer], { type: 'application/zip' });
+}
+async function sgExport() {
+  const list = sgList.slice(); if (!list.length) { msg('#sgAMsg', '保存する写真がありません', 'bad'); return; }
+  if (window.showDirectoryPicker) {
+    let root = null;
+    try { root = await window.showDirectoryPicker({ mode: 'readwrite' }); }
+    catch (e) { if (e && e.name === 'AbortError') { msg('#sgAMsg', '保存をやめました', ''); return; } }
+    if (root) {
+      let ok = 0, skip = 0;
+      try {
+        for (const r of list) {
+          let dir = root; for (const p of sgPath(r)) dir = await dir.getDirectoryHandle(p, { create: true });
+          let has = false; try { await dir.getFileHandle(r.name); has = true; } catch { /* 無い */ }
+          if (has) { skip++; continue; }
+          const w = await (await dir.getFileHandle(r.name, { create: true })).createWritable(); await w.write(r.blob); await w.close(); ok++;
+          msg('#sgAMsg', `保存しています… ${ok + skip} / ${list.length}`, '');
+        }
+        msg('#sgAMsg', `${ok} 枚を「進捗写真 › 会社 › 現場名 › 日付」に保存しました` + (skip ? `(${skip} 枚は前に保存済み)` : ''), 'ok'); return;
+      } catch (e) { msg('#sgAMsg', 'フォルダへ直接は保存できませんでした。ZIP で保存します…', ''); }
+    }
+  }
+  if (list.reduce((a, r) => a + r.blob.size, 0) > 1.5e9) { msg('#sgAMsg', '写真が多すぎます。会社・現場で絞ってから保存してください', 'bad'); return; }
+  msg('#sgAMsg', `ZIP を作っています…(${list.length} 枚)`, '');
+  const z = await sgZip(list), d = new Date();
+  sgSaveFile({ blob: z, name: `進捗写真_${sgDay(d).replace(/-/g, '')}_${sgP2(d.getHours())}${sgP2(d.getMinutes())}.zip` });
+  msg('#sgAMsg', `${list.length} 枚を ZIP で保存しました。開くと「進捗写真 › 会社 › 現場名 › 日付」に分かれています`, 'ok');
+}
+$('#sgMode').addEventListener('click', e => { const b = e.target.closest('[data-sgm]'); if (b) sgSetMode(b.dataset.sgm); });
+$('#sgFCo').addEventListener('click', e => { const b = e.target.closest('[data-fco]'); if (b) { sgFCo = b.dataset.fco; sgFSite = ''; sgAlbumRender(); } });
+$('#sgFSite').addEventListener('change', e => { sgFSite = e.target.value; sgAlbumRender(); });
+$('#sgList').addEventListener('click', e => { const b = e.target.closest('[data-pi]'); if (b) sgViewShow(+b.dataset.pi); });
+$('#sgExport').addEventListener('click', sgExport);
+$('#sgVPrev').addEventListener('click', () => sgViewShow(sgVIdx - 1));
+$('#sgVNext').addEventListener('click', () => sgViewShow(sgVIdx + 1));
+$('#sgVClose').addEventListener('click', sgViewClose);
+$('#sgVSave').addEventListener('click', () => { const r = sgList[sgVIdx]; if (r) sgSaveFile(r); });
+$('#sgVDel').addEventListener('click', async () => {
+  const r = sgList[sgVIdx]; if (!r || !confirm('この写真をアプリの中から消します。よろしいですか?')) return;
+  await sgDbDel(r.id); sgViewClose(); await sgAlbumRender();
+});
+$('#sgToAlbum').addEventListener('click', () => { sgCamClose(); sgSetMode('album'); });
 $('#sgCo').addEventListener('click', e => { const b = e.target.closest('[data-co]'); if (!b) return; sgCo = b.dataset.co; sgSet('kn.sgCo', sgCo); $('#sgSite').value = ''; sgRender(); });
 $('#sgRecent').addEventListener('click', e => { const b = e.target.closest('[data-site]'); if (b) $('#sgSite').value = b.dataset.site; });
 $('#sgWorks').addEventListener('click', e => { const b = e.target.closest('[data-work]'); if (b) $('#sgWork').value = b.dataset.work; });
 $('#sgOpen').addEventListener('click', sgCamOpen);
-$('#sgFile').addEventListener('change', async e => { const inp = e.target; await sgFromFile(inp.files[0]); inp.value = ''; });
+$('#sgFile').addEventListener('change', async e => { const inp = e.target; await sgImport([...inp.files]); inp.value = ''; });
 $('#sgClose').addEventListener('click', sgCamClose);
 $('#sgShoot').addEventListener('click', sgShoot);
-$('#sgShare').addEventListener('click', sgShare);
 $('#sgNext').addEventListener('click', () => { $('#sgPrev').hidden = true; if (!sgStream) sgCamOpen(); });
 $('#sgDone').addEventListener('click', sgCamClose);
-window.__sg = { last: () => sgLast && { name: sgLast.name, text: sgLast.text, lines: sgLast.lines, small: sgLast.small, size: sgLast.blob.size, W: sgLast.W, H: sgLast.H }, compose: sgCompose };
+window.__sg = { all: sgDbAll, zip: sgZip, list: () => sgList.map(r => ({ co: r.co, site: r.site, day: r.day, name: r.name, src: r.src })), last: () => sgLast && { name: sgLast.name, text: sgLast.text, lines: sgLast.lines, small: sgLast.small, size: sgLast.blob.size, W: sgLast.W, H: sgLast.H }, compose: sgCompose };
 
 /* ---------- 基準点 ---------- */
 let points = []; // {name,X,Y,H}
