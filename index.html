@@ -88,9 +88,9 @@ button{font:inherit;color:inherit}
 .dtext{color:#1f2d3d;font-size:11px;font-weight:700;white-space:nowrap;transform-origin:0 100%;text-shadow:0 0 2px #fff,0 0 2px #fff;position:absolute;bottom:0;left:0;pointer-events:none}
 /* 下: ボタンの帯 */
 #bar{position:fixed;left:0;right:0;bottom:0;z-index:1000;height:calc(var(--barH) + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);
-  background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr)}
+  background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr)}
 #bar button{border:0;background:transparent;display:grid;place-items:center;align-content:center;gap:0;font-size:22px;cursor:pointer}
-#bar button span{font-size:12.5px;font-weight:700}
+#bar button span{font-size:12px;font-weight:700;white-space:nowrap}
 #bar button.on{color:var(--navy);background:#eef2f8}
 /* 下から出る欄 */
 #sheet{position:fixed;left:0;right:0;bottom:calc(var(--barH) + env(safe-area-inset-bottom,0px));z-index:1100;max-height:calc(100dvh - var(--barH) - env(safe-area-inset-bottom,0px) - 120px);overflow:auto;background:#fff;border-radius:14px 14px 0 0;
@@ -138,6 +138,27 @@ button{font:inherit;color:inherit}
 .trK .trRef{display:inline;margin:0}
 #trCam{position:fixed;inset:0;z-index:3000;background:#000;display:flex;flex-direction:column}
 #trCam[hidden]{display:none}
+/* 進捗写真 */
+.sgLab{display:block;font-size:13px;font-weight:700;margin:12px 0 4px}
+.sgIn{width:100%;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;box-sizing:border-box}
+.sgChips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sgChip{min-height:36px;padding:6px 10px;font-size:13px}
+#sgCo .btn{flex:1;min-width:0;padding:10px 4px;font-size:14px}
+#sgLog{font-size:12.5px;color:var(--muted);margin:10px 0 0;white-space:pre-line}
+#sgCam{position:fixed;inset:0;z-index:3000;background:#000}
+#sgCam[hidden]{display:none}
+#sgVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#sgTop{position:absolute;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px;background:rgba(0,0,0,.6);color:#fff;font-size:13px}
+#sgTop span{flex:1;min-width:0;overflow-wrap:anywhere}
+#sgTop button{flex:none;border:0;border-radius:8px;padding:8px 14px;font-weight:700;background:#fff;color:#1d2b3a;font-size:14px}
+#sgShoot{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 26px);width:76px;height:76px;border-radius:50%;border:4px solid #fff;background:rgba(255,255,255,.3);font-size:32px}
+#sgPrev{position:absolute;inset:0;background:#000;display:flex;flex-direction:column}
+#sgPrev[hidden]{display:none}
+#sgImg{flex:1;min-height:0;width:100%;object-fit:contain}
+#sgPrevMsg{color:#fff;font-size:13px;padding:8px 12px 0;margin:0;overflow-wrap:anywhere}
+#sgPrevBtns{display:flex;gap:8px;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 14px)}
+#sgPrevBtns button{flex:1;min-width:0;border:0;border-radius:12px;padding:14px 6px;font-weight:700;font-size:15px;background:#fff;color:#1d2b3a}
+#sgPrevBtns #sgShare{background:#06c755;color:#fff}
 #trCamVideo{width:100%;height:46dvh;object-fit:cover;background:#111;flex:none}
 #trCamTop{position:absolute;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px;background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,0));color:#fff;font-size:13px}
 #trCamTop span{flex:1}
@@ -435,7 +456,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 </div>
   </div>
   <button id="opSkip" type="button">とばす</button>
-  <div id="opFoot">v0.4.31 試験中 ・ 株式会社ネクサス</div>
+  <div id="opFoot">v0.4.32 試験中 ・ 株式会社ネクサス</div>
 </div>
 <script>
   (function () {
@@ -483,7 +504,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 <!-- 点検画面(案C 点検つき型。2026-11-23 社長決定)。開くたびに 4 項目を点検し、駄目な所は理由と直し方を出す。全部そろえば自動で地図へ -->
 <div id="splash">
   <div class="sp-head">
-    <div><div class="sp-ttl">ECP基準点ナビ</div><div class="sp-ver" id="spVer">v0.4.31 試験中 ・ 株式会社ネクサス</div></div>
+    <div><div class="sp-ttl">ECP基準点ナビ</div><div class="sp-ver" id="spVer">v0.4.32 試験中 ・ 株式会社ネクサス</div></div>
   </div>
   <div class="sp-cat"><img class="catHead" src="img/cat_head.png" alt="" style="width:64px;height:64px"><span id="spCatMsg">準備しています…</span></div>
   <ul class="sp-list">
@@ -556,6 +577,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
   <button id="bPts" type="button">📍<span>基準点</span></button>
   <button id="bDwg" type="button">📐<span>図面</span></button>
   <button id="bTree" type="button">🌲<span>樹木</span></button>
+  <button id="bShin" type="button">📸<span>進捗写真</span></button>
 </nav>
 
 <div id="sheet" hidden>
@@ -672,8 +694,33 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
     <div id="trKotsu" hidden></div>
     <p class="note">樹皮だけで決められる木は少ないので、葉(落ち葉)・樹皮・樹形を合わせて見ます(皮 p.4)。売れる木の一覧は当社の決まり(スギ・ヒノキ・アカマツ・クロマツ・カラマツ・ヒバ・トドマツ・ケヤキ・ナラ・クヌギ・カシ・ブナ・カツラ・シナノキ・カンバ)です。実際に売るかどうかは、発注者の発生材の扱いを事務所で確かめてから決めます。迷う木は、葉・樹皮・全体の写真を撮って事務所へ。</p>
   </section>
+  <section data-sheet="shin">
+    <p class="note">作業の進み具合を写真で残します。写真に<b>会社・現場名・作業・日時・位置</b>を焼き込み、同じ並びの名前を付けてスマホに保存します。撮ったあとの「LINE などへ送る」で工事部 LINE を選ぶと、そのまま送れます。</p>
+    <span class="sgLab">会社</span>
+    <div class="row" id="sgCo"><button class="btn" data-co="ネクサス" type="button">ネクサス</button><button class="btn" data-co="フォレスト総建" type="button">フォレスト総建</button><button class="btn" data-co="伊賀林業" type="button">伊賀林業</button></div>
+    <label class="sgLab" for="sgSite">現場名</label>
+    <input class="sgIn" id="sgSite" type="text" placeholder="例: ○○造成工事" autocomplete="off" enterkeyhint="done">
+    <div class="sgChips" id="sgRecent"></div>
+    <label class="sgLab" for="sgWork">作業(何の写真か)</label>
+    <input class="sgIn" id="sgWork" type="text" placeholder="例: 伐採 2 日目" autocomplete="off" enterkeyhint="done">
+    <div class="sgChips" id="sgWorks"></div>
+    <label class="sgLab" for="sgMemo">メモ(書かなくてもよい)</label>
+    <input class="sgIn" id="sgMemo" type="text" placeholder="例: 北側の斜面" autocomplete="off" enterkeyhint="done">
+    <div class="row" style="margin-top:14px"><button class="btn primary" id="sgOpen" type="button">📷 写真を撮る</button><label class="btn filebtn">🖼 撮ってある写真を使う<input id="sgFile" type="file" accept="image/*"></label></div>
+    <p id="sgMsg" class="msg"></p>
+    <p id="sgLog"></p>
+    <details class="fhelp"><summary>まとめ方について</summary>
+    <p class="note">写真の名前は「進捗_会社_現場名_日付_時刻_作業.jpg」です。工事部 LINE に送ると、写真の下の帯と一緒に送る文で、どの会社のどの現場かが分かります。現場名は、同じ現場ならいつも同じ書き方にしてください(前に入れた名前は下のボタンで選べます)。入れた現場名はこのスマホの中だけに残ります。</p>
+    </details>
+  </section>
 </div>
 
+<div id="sgCam" hidden>
+  <video id="sgVideo" playsinline muted autoplay></video>
+  <div id="sgTop"><span id="sgCamMsg"></span><button id="sgClose" type="button">閉じる</button></div>
+  <button id="sgShoot" type="button" aria-label="写真を撮って保存">📸</button>
+  <div id="sgPrev" hidden><img id="sgImg" alt="撮った写真"><p id="sgPrevMsg"></p><div id="sgPrevBtns"><button id="sgShare" type="button">📤 LINE などへ送る</button><button id="sgNext" type="button">📷 次を撮る</button><button id="sgDone" type="button">終わる</button></div></div>
+</div>
 <div id="trCam" hidden>
   <video id="trCamVideo" playsinline muted autoplay></video>
   <div id="trCamTop"><span id="trCamMsg"></span><button id="trCamClose" type="button">閉じる</button></div>
@@ -741,8 +788,8 @@ function main() {
    iPhone の向き(コンパス)の許可・地図の部品をアプリと一緒に置く・タイル保存に上限。
    座標変換(latlon2xy・xy2latlon)と現地合わせ(alignPoints・calApply)の式は v0.1 のまま(検算済み)。
    ============================================================ */
-const VERSION = 'v0.4.31(2026-12-20)試験中';
-window.__knVer = 'v0.4.31';
+const VERSION = 'v0.4.32(2026-12-20)試験中';
+window.__knVer = 'v0.4.32';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -941,7 +988,7 @@ const curSvg = '<svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" 
 const curMarker = L.marker([0, 0], { icon: L.divIcon({ className: 'curIcon', html: curSvg, iconSize: [34, 34], iconAnchor: [17, 17] }), interactive: false, keyboard: false, zIndexOffset: 1000 });
 
 /* ---------- 下の帯と欄 ---------- */
-const SHEETS = { map: '地図切替', pts: '基準点', dwg: '図面', tree: '樹木を見分ける' };
+const SHEETS = { map: '地図切替', pts: '基準点', dwg: '図面', tree: '樹木を見分ける', shin: '進捗写真' };
 let openSheet = null;
 function showSheet(name) {
   if (openSheet === name || !name) { $('#sheet').hidden = true; openSheet = null; }
@@ -951,16 +998,19 @@ function showSheet(name) {
     $$('[data-sheet]').forEach(s => s.classList.toggle('on', s.dataset.sheet === name));
     if (name === 'pts') { renderPoints(); fillCalPick(); }
     if (name === 'tree') treeOpen();
+    if (name === 'shin') sgRender();
   }
   $('#bMap').classList.toggle('on', openSheet === 'map');
   $('#bPts').classList.toggle('on', openSheet === 'pts');
   $('#bDwg').classList.toggle('on', openSheet === 'dwg');
   $('#bTree').classList.toggle('on', openSheet === 'tree');
+  $('#bShin').classList.toggle('on', openSheet === 'shin');
 }
 $('#bMap').addEventListener('click', () => showSheet('map'));
 $('#bPts').addEventListener('click', () => showSheet('pts'));
 $('#bDwg').addEventListener('click', () => showSheet('dwg'));
 $('#bTree').addEventListener('click', () => showSheet('tree'));
+$('#bShin').addEventListener('click', () => showSheet('shin'));
 $('#zoneChip').addEventListener('click', () => { showSheet(openSheet === 'pts' ? null : 'pts'); });
 $('#shClose').addEventListener('click', () => showSheet(null));
 
@@ -1399,6 +1449,118 @@ $('#trCamQ').addEventListener('click', e => {
   if (b) { if (b.dataset.trback === 'all') trPath = ['root']; else if (trPath.length > 1) trPath.pop(); trCamQ(); $('#trCamQ').scrollTop = 0; }
 });
 window.__tree.kotsu = KOTSU;
+
+/* ---------- 進捗写真(v0.4.32): 会社・現場名・作業を選んで撮り、写真に焼き込んで保存。共有で工事部 LINE へ(送るのは本人) ----------
+   現場名はこのスマホの中(localStorage)だけに持つ。公開しているこのページには現場名を入れない */
+const SG_WORK = ['着手前', '伐採', '伐根', '集積', '搬出', '作業道', '床掘', '型枠', '配筋', '打設', '完了'];
+const sgGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const sgSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 無視 */ } };
+let sgCo = sgGet('kn.sgCo', ''), sgStream = null, sgLast = null;
+const sgP2 = x => String(x).padStart(2, '0');
+const sgDay = d => `${d.getFullYear()}-${sgP2(d.getMonth() + 1)}-${sgP2(d.getDate())}`;
+const sgClean = t => String(t).trim().replace(/[\\/:*?"<>|\s,;=`]+/g, '_').slice(0, 40);
+function sgRender() {
+  $$('#sgCo button').forEach(b => b.classList.toggle('on', b.dataset.co === sgCo));
+  if (!$('#sgSite').value && sgCo) $('#sgSite').value = (sgGet('kn.sgSites', {})[sgCo] || [])[0] || '';
+  const sites = sgCo ? (sgGet('kn.sgSites', {})[sgCo] || []) : [];
+  $('#sgRecent').innerHTML = sites.map(x => `<button class="btn sgChip" type="button" data-site="${esc(x)}">${esc(x)}</button>`).join('');
+  $('#sgWorks').innerHTML = SG_WORK.map(x => `<button class="btn sgChip" type="button" data-work="${x}">${x}</button>`).join('');
+  const t = sgGet('kn.sgLog', {})[sgDay(new Date())] || {};
+  const ks = Object.keys(t);
+  $('#sgLog').textContent = ks.length ? '今日このスマホで撮った写真\n' + ks.map(k => `・${k.replace('|', ' ／ ')}: ${t[k]} 枚`).join('\n') : '';
+}
+function sgInfo() {
+  const site = $('#sgSite').value.trim(), work = $('#sgWork').value.trim(), memo = $('#sgMemo').value.trim();
+  if (!sgCo) { msg('#sgMsg', '会社を選んでください', 'bad'); return null; }
+  if (!site) { msg('#sgMsg', '現場名を入れてください', 'bad'); $('#sgSite').focus(); return null; }
+  msg('#sgMsg', '', '');
+  return { co: sgCo, site, work, memo };
+}
+// 写真の下に帯を付けて、会社・現場名・作業・日時・位置を焼き込む。文字は帯の幅に収まるまで小さくする
+function sgCompose(src, w, h, info, date, withPos) {
+  const MAXS = 2560, k = Math.min(1, MAXS / Math.max(w, h)), W = Math.round(w * k), H = Math.round(h * k);
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'); g.drawImage(src, 0, 0, W, H);
+  const stamp = `${sgDay(date)} ${sgP2(date.getHours())}:${sgP2(date.getMinutes())}`;
+  const xy = withPos ? correctedXY() : null, ll = withPos ? curLL : null;
+  const lines = [[info.co, info.site, info.work].filter(Boolean).join(' ／ '),
+    stamp + (xy ? `  X=${xy.X.toFixed(1)} Y=${xy.Y.toFixed(1)}(${zoneNo()}系)` : '') + (ll && !xy ? `  ${ll.lat.toFixed(6)}, ${ll.lon.toFixed(6)}` : '') + (withPos && curAcc ? `  ±${Math.round(curAcc)}m` : '')];
+  if (info.memo) lines.push(info.memo);
+  const fs0 = Math.max(18, Math.round(Math.min(W, H) / 26)), pad = Math.round(fs0 * 0.5);
+  const bandH = Math.round(lines.length * fs0 * 1.4 + pad);
+  g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(0, H - bandH, W, bandH);
+  g.fillStyle = '#fff'; g.textBaseline = 'alphabetic';
+  let small = 1;
+  lines.forEach((t, i) => {
+    let fs = fs0; g.font = `bold ${fs}px sans-serif`;
+    while (g.measureText(t).width > W - 2 * pad && fs > 8) { fs -= 1; g.font = `bold ${fs}px sans-serif`; }
+    small = Math.min(small, fs / fs0);
+    g.fillText(t, pad, H - bandH + pad * 0.6 + (i + 1) * fs0 * 1.4 - fs0 * 0.35);
+  });
+  const name = ['進捗', sgClean(info.co), sgClean(info.site), sgDay(date).replace(/-/g, ''), `${sgP2(date.getHours())}${sgP2(date.getMinutes())}${sgP2(date.getSeconds())}`, sgClean(info.work)].filter(Boolean).join('_') + '.jpg';
+  const text = `【進捗】${lines[0]}\n${stamp}${info.memo ? '\n' + info.memo : ''}`;
+  return new Promise(res => c.toBlob(b => res({ blob: b, name, text, lines, small, W, H }), 'image/jpeg', 0.88));
+}
+function sgRemember(info) {
+  const all = sgGet('kn.sgSites', {}); const a = (all[info.co] || []).filter(x => x !== info.site); a.unshift(info.site); all[info.co] = a.slice(0, 12); sgSet('kn.sgSites', all);
+  const lg = sgGet('kn.sgLog', {}), day = sgDay(new Date()), keep = {}; keep[day] = lg[day] || {}; // 今日の分だけ持つ
+  const key = info.co + '|' + info.site; keep[day][key] = (keep[day][key] || 0) + 1; sgSet('kn.sgLog', keep);
+}
+function sgSaveFile(r) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(r.blob); a.download = r.name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+function sgCanShare(r) { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([r.blob], r.name, { type: 'image/jpeg' })] })); } catch { return false; } }
+function sgShowPrev(r, info) {
+  sgLast = r; sgRemember(info); sgSaveFile(r);
+  const img = $('#sgImg'); if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src); img.src = URL.createObjectURL(r.blob);
+  const can = sgCanShare(r); $('#sgShare').hidden = !can;
+  $('#sgPrevMsg').textContent = `保存しました: ${r.name}` + (can ? '' : '(このスマホは直接送れません。保存した写真を LINE で送ってください)');
+  $('#sgCam').hidden = false; $('#sgPrev').hidden = false; sgRender();
+}
+async function sgCamOpen() {
+  const info = sgInfo(); if (!info) return;
+  $('#sgCam').hidden = false; $('#sgPrev').hidden = true;
+  $('#sgCamMsg').textContent = 'カメラを起動しています…';
+  try {
+    if (!sgStream) sgStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 } }, audio: false });
+    $('#sgVideo').srcObject = sgStream; $('#sgCamMsg').textContent = [info.co, info.site, info.work].filter(Boolean).join(' ／ ');
+  } catch (e) { $('#sgCamMsg').textContent = 'カメラが使えません(' + (e && e.name || e) + ')。閉じて「撮ってある写真を使う」を試してください'; }
+}
+function sgCamClose() {
+  $('#sgCam').hidden = true; $('#sgPrev').hidden = true;
+  if (sgStream) { sgStream.getTracks().forEach(t => t.stop()); sgStream = null; } $('#sgVideo').srcObject = null;
+  if (sgLast) msg('#sgMsg', `保存しました: ${sgLast.name}`, 'ok');
+}
+async function sgShoot() {
+  const info = sgInfo(), v = $('#sgVideo'); if (!info) { sgCamClose(); return; }
+  if (!v.videoWidth) { $('#sgCamMsg').textContent = 'カメラの映像がまだありません'; return; }
+  sgShowPrev(await sgCompose(v, v.videoWidth, v.videoHeight, info, new Date(), true), info);
+}
+async function sgFromFile(f) {
+  const info = sgInfo(); if (!info || !f) return;
+  try {
+    const bmp = await createImageBitmap(f);
+    // 選んだ写真は、撮った日時(ファイルの日時)を焼き込み、位置は入れない(今いる所とは限らないため)
+    sgShowPrev(await sgCompose(bmp, bmp.width, bmp.height, info, new Date(f.lastModified || Date.now()), false), info);
+  } catch (e) { msg('#sgMsg', '写真を読めません: ' + (e && e.message || e), 'bad'); }
+}
+async function sgShare() {
+  if (!sgLast) return;
+  try { await navigator.share({ files: [new File([sgLast.blob], sgLast.name, { type: 'image/jpeg' })], text: sgLast.text }); $('#sgPrevMsg').textContent = '送る画面を開きました。' + sgLast.name; }
+  catch (e) { if (!e || e.name !== 'AbortError') $('#sgPrevMsg').textContent = '送れませんでした。保存した写真を LINE で送ってください(' + sgLast.name + ')'; }
+}
+$('#sgCo').addEventListener('click', e => { const b = e.target.closest('[data-co]'); if (!b) return; sgCo = b.dataset.co; sgSet('kn.sgCo', sgCo); $('#sgSite').value = ''; sgRender(); });
+$('#sgRecent').addEventListener('click', e => { const b = e.target.closest('[data-site]'); if (b) $('#sgSite').value = b.dataset.site; });
+$('#sgWorks').addEventListener('click', e => { const b = e.target.closest('[data-work]'); if (b) $('#sgWork').value = b.dataset.work; });
+$('#sgOpen').addEventListener('click', sgCamOpen);
+$('#sgFile').addEventListener('change', async e => { const inp = e.target; await sgFromFile(inp.files[0]); inp.value = ''; });
+$('#sgClose').addEventListener('click', sgCamClose);
+$('#sgShoot').addEventListener('click', sgShoot);
+$('#sgShare').addEventListener('click', sgShare);
+$('#sgNext').addEventListener('click', () => { $('#sgPrev').hidden = true; if (!sgStream) sgCamOpen(); });
+$('#sgDone').addEventListener('click', sgCamClose);
+window.__sg = { last: () => sgLast && { name: sgLast.name, text: sgLast.text, lines: sgLast.lines, small: sgLast.small, size: sgLast.blob.size, W: sgLast.W, H: sgLast.H }, compose: sgCompose };
 
 /* ---------- 基準点 ---------- */
 let points = []; // {name,X,Y,H}
