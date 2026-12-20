@@ -129,6 +129,8 @@ button{font:inherit;color:inherit}
 #trFind{width:100%;font-size:16px;padding:8px;margin:6px 0;border:1px solid var(--line);border-radius:8px;box-sizing:border-box}
 #trFilt .btn{min-height:36px;padding:6px 11px;font-size:13px}
 #trCount{font-size:12.5px;color:var(--muted);margin:4px 0 8px}
+.trLinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.trLink{min-height:36px;padding:6px 10px;font-size:13px;text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 .trK{border:1px solid var(--line);border-radius:10px;margin:0 0 8px;padding:6px 10px}
 .trK summary{font-weight:700;font-size:15px;padding:4px 0;cursor:pointer}
 .trK ul{margin:4px 0 4px;padding-left:1.2em;font-size:13.5px}
@@ -430,7 +432,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 </div>
   </div>
   <button id="opSkip" type="button">とばす</button>
-  <div id="opFoot">v0.4.28 試験中 ・ 株式会社ネクサス</div>
+  <div id="opFoot">v0.4.29 試験中 ・ 株式会社ネクサス</div>
 </div>
 <script>
   (function () {
@@ -478,7 +480,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 <!-- 点検画面(案C 点検つき型。2026-11-23 社長決定)。開くたびに 4 項目を点検し、駄目な所は理由と直し方を出す。全部そろえば自動で地図へ -->
 <div id="splash">
   <div class="sp-head">
-    <div><div class="sp-ttl">ECP基準点ナビ</div><div class="sp-ver" id="spVer">v0.4.28 試験中 ・ 株式会社ネクサス</div></div>
+    <div><div class="sp-ttl">ECP基準点ナビ</div><div class="sp-ver" id="spVer">v0.4.29 試験中 ・ 株式会社ネクサス</div></div>
   </div>
   <div class="sp-cat"><img class="catHead" src="img/cat_head.png" alt="" style="width:64px;height:64px"><span id="spCatMsg">準備しています…</span></div>
   <ul class="sp-list">
@@ -646,7 +648,10 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 
   <section data-sheet="tree">
     <p class="note">伐る木が<b>売れる木(有価物)</b>か<b>雑木(処分)</b>かの見当をつけます。樹木の本 3 冊(林 将之 著)の見分け方を短くまとめ、本の頁を添えました。</p>
+    <details class="fhelp"><summary>本と写真について</summary>
     <p class="note">本: <b>皮</b>=樹皮ハンドブック(文一総合出版) / <b>Q</b>=葉っぱで気になる木がわかる(廣済堂出版) / <b>葉</b>=葉で見わける樹木(小学館)</p>
+    <p class="note">各カードの「🔍 枝葉の写真」「🔍 樹皮の写真」で、ネットの写真を見比べられます。「📖 皮 p.20」などは社内のドライブにある本の頁(見開き)を開きます(ドライブを共有された人だけ。1 つの PDF に見開きが 2〜3 枚入っています)。</p>
+    </details>
     <div class="row" id="trMode" style="margin-top:8px"><button class="btn on" data-trmode="q" type="button">❓ 質問で絞る</button><button class="btn" data-trmode="list" type="button">📋 一覧から探す</button><button class="btn" id="trCamBtn" type="button">📷 カメラで見比べる</button><button class="btn" data-trmode="kotsu" type="button">🪓 伐採・作業道のコツ</button></div>
     <div id="trQ" class="trQ"></div>
     <div id="trList" hidden>
@@ -732,8 +737,8 @@ function main() {
    iPhone の向き(コンパス)の許可・地図の部品をアプリと一緒に置く・タイル保存に上限。
    座標変換(latlon2xy・xy2latlon)と現地合わせ(alignPoints・calApply)の式は v0.1 のまま(検算済み)。
    ============================================================ */
-const VERSION = 'v0.4.28(2026-12-20)試験中';
-window.__knVer = 'v0.4.28';
+const VERSION = 'v0.4.29(2026-12-20)試験中';
+window.__knVer = 'v0.4.29';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1162,6 +1167,27 @@ const TREES = [
     ref: '本に無し' },
 ];
 const TREE_BY = Object.fromEntries(TREES.map(t => [t.id, t]));
+/* 本の頁 → 社内のドライブの分割 PDF(1 つの PDF に見開き 2〜3 枚)。ドライブの共有がある人だけ開ける */
+const BOOK_ID = { 皮: ["1IWkTtATw_7CZy5Ho87Y2g9S5bTphQPJU", "1pMuesRL3AL-T6Nu3gRiVNMS4F4C5ay2W", "1AqgJqbVBqRF0ZXONbXKfKlogI8nwTJjT", "1VogalUrcMXlF7uoyj5JgkV5YZaIbzcAf", "1LkzrUgTNaEEAUPKmGeppX1Gjr1-LHcg1", "1-O-UmEtUkjIQhpl5OWSEyQSJvtvgYjAd", "1EZlO7-8p64Uf9AgXwDTVQs5ujOYHZ6Fv", "1m14zYOZYT3EC-1ojw7apxGdVUBuY8Y2r", "1qTChhJQnUBUDQwviHKTsUC1JeNA6vPls", "1vGZ0viSaAI7cO2U7DpcCxlRZoWWvGsMx", "1N0Mue-L4qUEGbx2bgMSwk3E3F5AoTIC8", "12s8w6n6jgEhVGEFjkjWsYsh2jkRWQWop", "1sNzU_8MRak8VuQWwSX-YvKBG3ZpyQEfK", "1xiMGEUqt9rkgrW3_xhqDEXR7mbxU0Z5d", "10qv8rb6NCS70MVfMrawzenAVIe2JWfXe", "1gIXciNwnF3CDwouws49ZYQrOzcFDt5JA", "1p1jbrAcVDX8RDMd6ykTci1EvZUcI2Z7r", "142nMqAhJ9IKaUWgM3jb2v9PsPyxnLELk", "1gEfqnf9qt4apUBhcV_iRHx0xzsIXgmJu", "1b0M1-JELO4jzmo-9UVeilSgTvrZwOvtv"], Q: ["16b_tqoKrcGcQM4osbNuiLOVf4-n3dDeR", "18FtYqHgj9L69Z2Uhq7X5RVFWEbMSDfgv", "1tpex_oybvLk5aIfPuxS6UvvjcselPWWp", "19aFvFIjuz9v-D00T7EZ8YH3eHW4x6gZa", "1dFcCO4poP4VK-gtQ8GDrq9i9ButQwxhX", "1SmF85VrMjMrnRJpzW4xJONaMKTiM52R0", "1jHIURhxnVhBcY7HZuNXKADuw0qIlUQbd", "1KMuZUqiq5Nu3bvoSv__hAi86KrJ7LmBw", "1nR0AQa2OlPJkep4knmOlVGcjzzf4WLga", "1bIAd-TEBmk_fplEac-ABX2HkEw4m-EWQ", "1ULMPMOuoffg4sqCsHF35scgWF3DE2Rn8", "1FYDKrI-wwICPHWdM1XwC9H2WcXQWc3jT", "1xW7hoP8YnRQZPujTbtx8uuCPqTPGi2_o", "1FjSG_PHc5Fqo-LJST6IJK6KJckwjZNdi", "1lFW5QyLK3BW3LkvY2CunnJe42oNN87KV", "1K6dpWNOiv_DOgaMioZ-9n_XoWhVbecR-", "1CX7-Akr-80M4C95sFBX1CCcNYoJc9iYL", "1is9sTBzt3zSWmbXWqkcwMC1rh-B50NWI", "1WHkTsWky4dsJhMrVt_ugT9nx9M8LFEDh", "1QzKrayWugoFGgLheREMyIGfo85F6pmqa", "1Dtb5TVZX4CQRSGJo5_cCZDLapgFIselQ", "1rYkDD5D6_6GQkacBtNaYAKGVP9PhXDR9", "1pWwXQvXB73mVVQrPub0ONKeFhV5T-Xl9", "1JkCfE-si3eeDdxJ06sveG49PQvKhr-lV", "1U0cBNh6S-fP1V8LNrBNysOyTSkkTjBtb", "1EjewS5Fg9NvPWhsRtlo89yM-4QnbC9iY", "1PfSTGolah6k1kPDTz3DbAudcUrDX1xBU", "1_dKTXdohAM8DapNh8OSp0U5z3byfu2B2", "15-r10fwS6RTVVl2b-8LUAX3e8QMbYGTG", "1siPVYRNFYYQNXUuPULDhXXeTd511rgCU", "1ExdlXFLRk7_xA90hU2AG_35jO26P3M3O", "1f1ApnbyenQ9ZpIfJVxYgvKzr4KJ2IbjD", "13nv0_A4QobCgHuW9UyquGid2wsx2caUk", "1rv2PvP6fXB9Y8Xw2tlE_Yc4JiknUpMRK", "1zobOblvCaIadmr8RqxSjuf5KgYmJ4S4q", "1TeYRJksrLSgwqRDFKLhXLw6btcS917lz", "1vxt1zWi65OSvIC2Qs8YNFt3r1uPYppbp", "1QlpjduxysfWMqLRSMfthh2sflSLI349y", "1Wa55qv0lLL9HD_PbKEVAn92N15dN97TW", "1CQJWAz7dQKBMZqjH6WOzfEBgbna_uOja", "1EcOfwJEkJ_ee0Q0Pq_mKx9I5VRyoG_Zy", "1RoUheIlIb_E5__vlNiMpJflq7O-dTN86", "1YN5xpZcvwZ6U254sTn9usmnmoGm4YiwC", "1rtJyWHVf0vyyfIG1WqOcesB0Wb-V1ioT", "1JCe8-ilZyRpwwikD5u2ynWyaJrh1X86W", "1Xh5RJcoU6DxP46ebVVemzNaP7cQ7Tkbw", "10gk5zcbHfDgL4QidP2MzSowIliwBBztY", "1lgWomZmzIwiVRQC-eetXgf_nLuwYN9eq"], 葉: ["1uHcr8jde3oz8qbsPEyo3sxI9xLNPoVaM", "1gNU5hxg26t3vfxw8FHRrA6CkN5C_Ynhp", "16sGra7H7C2Y6mr-fN64Z2RdFf70-xze4", "1NijwqIrtnWDUSehOZB7uYHHNxcUiZARF", "1V3ktIXrDyoqQ32r3HiJPAjXCKCEI76YH", "1uEigPfNmYnEFKpwnNjYacsTuCJ7FE4-f", "1jfsYBCJU2vV4MmhCYHWOUBIZwMpLox4D", "1UYE8TxMEW_H23skTg0KolKVDF6RAkLoc", "1Ie0pV-VZX4vV4rbO88PEt-n2srpuNwH5", "1uBE8NRSkMovddFpDVTbyiv3fHH-4juZN", "1Kfu8MlsNuHkHcgkth4PMmp2s4CpwESxQ", "1TbPdEa3haf_sECp9lkBfnBeZHA2O-OUj", "1IjsmMUGFYsVA2y35ElgRGMzjiJma6HwW", "1K4aWF9cFgSp0OO041lAR-tBX4CKba7dC", "1oHLXTjzWWj6haxOuIAmP_z33uYGk0unn", "1aTP163QW_Zkj08_nP_MM6KKZw5pPCr9E", "1fZpJIVyZs44O3ds433qpxlWGVoihCI2_", "1qOUSObtWHSJbk9jLg5PQuTWWPEpnIcY0", "1e4nDTwbtIKNlrTMBKZX0H_qv22d7cpjs", "1w6Muzl6KRgc8N4h2XoU67BMs4h9W7zuk", "1uOqZf_AdHZBWBB3wWDLXujDcFcoA80_2", "1YOS9ZzrboN2JCEOu5VrxJDzeRkkYqN4e", "1avS5l_voAcGhx5BWcyWsD1n-xVzqA5wW", "1gulYCFLVI6rN0jIxOLYysRcBLILWDonl", "1bTzFv7DqGkoetbbda54exYQiFF9DSHLh", "1T83Yfrs8TFb1BTcPTpgQXLbMBQz7UUqb", "15nzvp_GE7abKCSV8ibZoL6VsE94ydEen", "1_iWKT4HMAvqOa9evI42FVYzCfIbUXVcg", "1OL59ghRvloMO9Dh2WletDuBY6YSchX59", "1TsWQT-jQqc51O2G8KDezsb4nOcbxPrvt", "1UX0hXRtEVoFrTgaTF5B6Qwd41Ab2Yi2e", "12FDkTCgGPBDintlM_YUl1KZ3m92nz122", "1C7pWROX9chfDmlDnWpX72oXev1mVY1uz", "1V6FO5c7d0QfmUbjhwzNBtroHhCjbCP1d", "1FWsx2Yu4IbPcthVhNMS1NE66bnXdynFO", "1zr1l5duyONT4JxViAujZcTL1xgye4C3C", "1KO2xTdDW4zpex3vlAd5I7To_DlW-90nq", "1oML-IUbAttt0JN8BWOO5yV0WCvh10b3y", "1otWwAQwlNt2aBUtZtdeZX4cidHBO5dIz", "1ideh69R8B7LCj3ObtHJ8D3AS981xs7Lr", "1G516HuWfgZINJ3P_K0DbziproihCK_OE", "1vNPOU-3oGuUoYpHeFNp2XDdVj0BRIHXZ", "16xiyECqIrxwHUDpobWyRc3jTXJXaqgPX", "1lUFgMUOzcSTwfONBW19mzFUR_Nik9JZ_", "1opUwObz4I6AdJmQT9BSfTYDhOkPYtlG8", "1EuGgeZ0unPBwmNR_FtgudLDyl6F02Ra6", "1F0sJGrP3bdNxIWirNVP9WRveKJKbEmfp", "1O7oQ9XQxuE426uYEgzghBEvWNjwx0fbr", "1AN8tKieqbShsQ_w3PqQdhJANoevt5y6j", "1eXvId4Nm-IdItqzFZXkyoLl_-WLs6_1L", "1VaYGpnvjztvLsKZ6GGXUkePHYrB598wa", "1oUoBIGXHfE3YAjwuoCEFSuFGx8sUawNJ", "12h0cV5hM7w2GKAMHgWMdZs2mpFz1JXvf", "1S1EfeydZSohYOFGPSzXr8KGwc8hL1QVc", "1l6zhvp0Xh_6B18apZU0TdLXJlH6BVeIh", "1g31cJ-zw-th3OqKemuW7-pY_-ixPLS9W", "1g_DH617V5BWXikgRyTAL3_tIpXV5M_7k", "1onDd9upZiiH7XRk37cB7stPaSapSOmqu", "1IlLgflsGp5i1fyneTU46N9s0CSvN4N2K", "16oe-Qn6uSWpjuekXtODD5F5oucLXNq0o", "1aoFHuTLDrJ0Lbcw6ilrv-yFUHgzUDakY", "11B8iyaKK_oD7_ZNEfypqPPZMThitl8e_", "1hkG6f86QeLrmRt6ii0y_IGwS6ShLL_Pd", "1LQ5fbJrttoXYVDSRjv4MtKLN9KjikLIk", "1gke_oTZ3zdU8NPpAUJuDfjX1ciBhuLOC", "1rUwOVfHxhuKQITgrrRoYNmNhXMOt-P8u", "1Ok2SZOucMyrWjtMGWjyya1w8gRU6aQqJ"] };
+const HA_SEQ = [[1,1],[1,2],[1,3],[2,1],[2,2],[2,3],[3,1],[3,2],[3,3],[4,1],[4,2],[4,3],[5,1],[5,2],[6,1],[6,2],[7,1],[7,2],[7,3],[8,1],[8,2],[9,1],[9,2],[10,1],[10,2],[11,1],[11,2],[12,1],[12,2],[12,3],[13,1],[13,2],[14,1],[14,2],[15,1],[15,2],[16,1],[16,2],[17,1],[17,2],[18,1],[18,2],[18,3],[19,1],[19,2],[20,1],[20,2],[21,1],[21,2],[22,1],[22,2],[23,1],[23,2],[24,1],[24,2],[25,1],[25,2],[25,3],[26,1],[26,2],[27,1],[27,2],[28,1],[28,2],[29,1],[29,2],[30,1],[30,2],[31,1],[31,2],[32,1],[32,2],[33,1],[33,2],[34,1],[34,2],[35,1],[35,2],[36,1],[36,2],[37,1],[37,2],[38,1],[38,2],[39,1],[39,2],[40,1],[40,2],[41,1],[41,2],[42,1],[42,2],[43,1],[43,2],[44,1],[44,2],[44,3],[45,1],[45,2],[46,1],[46,2],[47,1],[47,2],[48,1],[48,2],[48,3],[49,1],[49,2],[50,1],[50,2],[51,1],[51,2],[52,1],[52,2],[53,1],[53,2],[54,1],[54,2],[54,3],[55,1],[55,2],[56,1],[56,2],[57,1],[57,2],[58,1],[58,2],[59,1],[59,2],[60,1],[60,2],[61,1],[61,2],[61,3],[62,1],[62,2],[63,1],[63,2],[63,3],[64,1],[64,2],[65,1],[65,2],[66,1],[66,2],[67,1],[67,2],[67,3],[67,4],[67,5],[67,6],[67,7],[67,8],[67,9]]; // 葉の本: 見開きの通し番号 k(1 から)→ [PDF 番号, 枚目]。左頁 = 2k − 4
+function bookPdf(b, p) {
+  let pdf, sh;
+  if (b === '皮') { const k = Math.floor(p / 2) + 1; pdf = Math.min(20, Math.floor((k - 1) / 2) + 1); sh = (k - 1) % 2 + 1; }
+  else if (b === 'Q') { const k = Math.floor(p / 2) + 1; if (k <= 3) { pdf = 1; sh = k; } else { pdf = Math.floor((k - 4) / 2) + 2; sh = (k - 4) % 2 + 1; } }
+  else { const k = Math.floor((p + 4) / 2); const e = HA_SEQ[k - 1]; if (!e) return null; [pdf, sh] = e; }
+  const id = BOOK_ID[b][pdf - 1]; if (!id) return null;
+  return { url: `https://drive.google.com/file/d/${id}/view`, pdf, sh };
+}
+function treeLinks(t) {
+  const refs = [...(t.ref || '').matchAll(/(皮|Q|葉) p\.(\d+)/g)].map(m => [m[1], +m[2]]);
+  const bk = refs.map(([b, p]) => { const r = bookPdf(b, p); return r ? `<a class="btn trLink" href="${r.url}" target="_blank" rel="noopener">📖 ${b} p.${p}</a>` : ''; }).join('');
+  const nm = t.n.replace(/類$/, '');
+  const g = q => `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(q)}`;
+  const ph = t.id === 'take' ? `<a class="btn trLink" href="${g('竹 種類 見分け方 稈')}" target="_blank" rel="noopener">🔍 竹の写真</a>`
+    : `<a class="btn trLink" href="${g(nm + ' 葉 枝')}" target="_blank" rel="noopener">🔍 枝葉の写真</a><a class="btn trLink" href="${g(nm + ' 樹皮')}" target="_blank" rel="noopener">🔍 樹皮の写真</a><a class="btn trLink" href="${g(nm + ' 樹形')}" target="_blank" rel="noopener">🔍 木の全体</a>`;
+  return `<div class="trLinks">${ph}${bk}</div>`;
+}
+
 const TREE_V = { sell: '売れる木', ask: '一覧に無い・事務所に確認', zatsu: '雑木(処分)', warn: 'かぶれる・注意' };
 
 /* 質問で絞る: 葉で 4 つ → 葉のつき方・ふち。冬で葉が見えないときは樹皮で。 */
@@ -1234,7 +1260,7 @@ function treeCard(t) {
   const esc = x => String(x).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   const row = (k, v) => v && v !== '—' ? `<dt>${k}</dt><dd>${k === '似た木' ? v : esc(v)}</dd>` : '';
   return `<div class="trCard" data-tree="${t.id}"><h5>${esc(t.n)}${t.a ? `<small>(${esc(t.a)})</small>` : ''}<span class="trBadge ${t.v}">${TREE_V[t.v]}</span></h5>
-<dl>${row('葉', t.leaf)}${row('樹皮', t.bark)}${row('樹形', t.form)}${row('似た木', t.sim)}</dl><div class="trRef">📖 ${esc(t.ref)}</div></div>`;
+<dl>${row('葉', t.leaf)}${row('樹皮', t.bark)}${row('樹形', t.form)}${row('似た木', t.sim)}</dl><div class="trRef">📖 ${esc(t.ref)}</div>${treeLinks(t)}</div>`;
 }
 function treeRenderQ(box = $('#trQ')) {
   const cur = trPath[trPath.length - 1];
