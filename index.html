@@ -313,6 +313,9 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 #camDist{font-size:34px;font-weight:700}
 #camMsg{font-size:13px;max-width:90%;text-align:center}
 #arLayer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#arRoad{position:absolute;inset:0;width:100%;height:100%}
+#arRoadBtn{position:absolute;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);border:0;border-radius:24px;background:#fff;padding:12px 16px;font-weight:700}
+#arRoadBtn.on{background:#ff6a00;color:#fff}
 #arPin{position:absolute;left:0;top:0;display:none;flex-direction:column;align-items:center;transform:translate(-50%,-100%);will-change:transform}
 #arPin .lab{background:#e8a300;color:#1d1500;font-weight:800;border-radius:10px;padding:4px 10px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.5);text-align:center;line-height:1.25}
 #arPin .lab b{display:block;font-size:22px}
@@ -427,7 +430,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 </div>
   </div>
   <button id="opSkip" type="button">とばす</button>
-  <div id="opFoot">v0.4.27 試験中 ・ 株式会社ネクサス</div>
+  <div id="opFoot">v0.4.28 試験中 ・ 株式会社ネクサス</div>
 </div>
 <script>
   (function () {
@@ -475,7 +478,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
 <!-- 点検画面(案C 点検つき型。2026-11-23 社長決定)。開くたびに 4 項目を点検し、駄目な所は理由と直し方を出す。全部そろえば自動で地図へ -->
 <div id="splash">
   <div class="sp-head">
-    <div><div class="sp-ttl">ECP基準点ナビ</div><div class="sp-ver" id="spVer">v0.4.27 試験中 ・ 株式会社ネクサス</div></div>
+    <div><div class="sp-ttl">ECP基準点ナビ</div><div class="sp-ver" id="spVer">v0.4.28 試験中 ・ 株式会社ネクサス</div></div>
   </div>
   <div class="sp-cat"><img class="catHead" src="img/cat_head.png" alt="" style="width:64px;height:64px"><span id="spCatMsg">準備しています…</span></div>
   <ul class="sp-list">
@@ -621,6 +624,7 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
       <button class="btn" id="btnDwgFit" type="button">図面の全体へ</button>
       <button class="btn" id="btnDwgClear" type="button">図面を外す</button>
     </div>
+    <div class="row" id="arRoadRow" hidden style="margin-top:6px"><button class="btn primary" id="btnArRoad" type="button">📷 AR で作業道を見る</button></div>
     <details class="layerPanel" id="layerBox" hidden><summary>🧩 レイヤー(表示・色・太さ)を変える</summary>
       <p class="note">図面の中のレイヤーごとに、表示・非表示と、線の色・太さを変えられます。「作業道」「等高線」のような名前は自動で見やすくしています(作業道=太いオレンジ・等高線=細い薄灰)。色・太さは次に同じ名前のレイヤーを読んだときも覚えています。</p>
       <div id="layerList"></div>
@@ -689,7 +693,8 @@ a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}
     <div id="camDist"></div>
     <div id="camMsg"></div>
   </div>
-  <div id="arLayer"><div id="arPin"><div class="lab"><span id="arName"></span><b id="arDist"></b></div><div class="pole" id="arPole"></div><div class="foot"></div></div><div id="arRing"></div><div class="arSide" id="arLeft"></div><div class="arSide" id="arRight"></div><div id="arHint"></div></div>
+  <div id="arLayer"><canvas id="arRoad"></canvas><div id="arPin"><div class="lab"><span id="arName"></span><b id="arDist"></b></div><div class="pole" id="arPole"></div><div class="foot"></div></div><div id="arRing"></div><div class="arSide" id="arLeft"></div><div class="arSide" id="arRight"></div><div id="arHint"></div></div>
+  <button id="arRoadBtn" type="button" hidden>🛣 作業道</button>
   <button id="camClose" type="button">カメラを閉じる</button>
 </div>
 
@@ -727,8 +732,8 @@ function main() {
    iPhone の向き(コンパス)の許可・地図の部品をアプリと一緒に置く・タイル保存に上限。
    座標変換(latlon2xy・xy2latlon)と現地合わせ(alignPoints・calApply)の式は v0.1 のまま(検算済み)。
    ============================================================ */
-const VERSION = 'v0.4.27(2026-12-20)試験中';
-window.__knVer = 'v0.4.27';
+const VERSION = 'v0.4.28(2026-12-20)試験中';
+window.__knVer = 'v0.4.28';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -2428,13 +2433,13 @@ map.on('click', e => { if (measuring) addMeasurePoint(snapAt(e.latlng)); });
 let camStream = null;
 $('#btnCam').addEventListener('click', async () => {
   askCompass();
-  if (selectedIdx < 0) { showSheet('pts'); msg('#ptsMsg', 'カメラで案内する点を、下の一覧から選んでください。', 'bad'); return; }
+  if (selectedIdx < 0 && !arRoadSegs().n) { showSheet('pts'); msg('#ptsMsg', 'カメラで案内する点を、下の一覧から選んでください。', 'bad'); return; }
   $('#cam').hidden = false;
   $('#camMsg').textContent = 'カメラを起動しています…';
   try {
     camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
     $('#camVideo').srcObject = camStream;
-    updateNavArrow(); arStart();
+    if (selectedIdx >= 0) updateNavArrow(); arStart();
   } catch (err) {
     $('#camMsg').textContent = isIOS
       ? 'カメラが使えません。「設定」→「Safari」→「カメラ」を「許可」にして、読み込み直してください。'
@@ -2473,6 +2478,7 @@ function arCamDir() {
 }
 function arStart() {
   arOn = true;
+  const rn = arRoadSegs().n; $('#arRoadBtn').hidden = !rn; $('#arRoadBtn').classList.toggle('on', arRoadOn);
   if ('ondeviceorientationabsolute' in window) addEventListener('deviceorientationabsolute', arOnOri);
   else addEventListener('deviceorientation', arOnOri);
   if (!arRaf) arRaf = requestAnimationFrame(arFrame);
@@ -2481,6 +2487,7 @@ function arStop() {
   arOn = false; cancelAnimationFrame(arRaf); arRaf = 0;
   removeEventListener('deviceorientationabsolute', arOnOri); removeEventListener('deviceorientation', arOnOri);
   ['#arPin', '#arRing', '#arLeft', '#arRight'].forEach(q => { $(q).style.display = 'none'; });
+  const cv = $('#arRoad'); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
 }
 function arFrame() {
   arRaf = 0; if (!arOn) return;
@@ -2491,6 +2498,14 @@ function arRender() {
   const pin = $('#arPin'), L = $('#arLeft'), R = $('#arRight'), ring = $('#arRing'), hint = $('#arHint');
   const hide = () => { pin.style.display = 'none'; L.style.display = 'none'; R.style.display = 'none'; };
   const p = points[selectedIdx], xy = correctedXY();
+  const road = arRoadDraw(xy);
+  if (!p && xy) {
+    hide(); ring.style.display = 'none';
+    $('#camMsg').textContent = '作業道'; $('#camDist').textContent = road.near != null ? fmtDist(road.near) : '';
+    $('#camArrow').style.display = 'none';
+    hint.textContent = road.msg; return;
+  }
+  $('#camArrow').style.display = '';
   if (!p || !xy) { hide(); ring.style.display = 'none'; hint.textContent = '現在地を待っています'; return; }
   const d = Math.hypot(p.X - xy.X, p.Y - xy.Y), az = bearingDeg(xy, p);
   const ds = fmtDist(d);
@@ -2530,8 +2545,87 @@ function arRender() {
     : side ? `${rel < 0 ? '左' : '右'}の矢印の方へ、スマホごと体を向けてね`
     : below ? 'もう少し下(足元の方)へ向けてね' : above ? 'もう少し上へ向けてね'
     : `旗の立っている所が ${p.name} です。GPS の見込み ±${Math.round(curAcc || 10)}m${cam.abs ? '' : '(方位は目安)'}`;
+  if (road.near != null && arRoadOn) hint.textContent += ` / 作業道まで ${fmtDist(road.near)}`;
 }
-window.__arTest = { set(o) { arOri = o; }, dir: () => arCamDir(), render: () => arRender(), ll: (X, Y) => xy2latlon(X, Y, zoneNo()) };
+
+/* ---------- AR の作業道(v0.4.28): 図面のうち名前が「作業道・路網・道路・road」のレイヤーの線を、
+   カメラの映像の地面(目の高さ 1.5m 下の平らな面)に重ねる。スマホの向き α・β・γ から回転行列を作り、
+   世界(東・北・上)→ 端末(右・上・手前)へ写して、画角で画面に投げる ---------- */
+const AR_ROAD_RE = /作業道|路網|^道路?$|road|path/i, AR_ROAD_MAX = 250; // 250m より先は描かない
+let arRoadOn = localStorage.getItem('kn.arRoad') !== '0';
+let arRoadCache = { src: null, vis: '', n: 0, a: null };
+function arRoadSegs() {
+  if (!dwgRaw || !dwgRaw.segLayer) return { n: 0, a: null };
+  const vis = dwgLayers.map(l => l.visible ? 1 : 0).join('');
+  if (arRoadCache.src === dwgRaw && arRoadCache.vis === vis) return arRoadCache;
+  const names = dwgRaw.layers || [], ok = names.map((nm, i) => AR_ROAD_RE.test(nm || '') && (!dwgLayers[i] || dwgLayers[i].visible));
+  const S = dwgRaw.segs, L = dwgRaw.segLayer, out = [];
+  for (let k = 0; k < L.length; k++) if (ok[L[k]]) out.push(S[4 * k], S[4 * k + 1], S[4 * k + 2], S[4 * k + 3]); // 東・北・東・北
+  arRoadCache = { src: dwgRaw, vis, n: out.length / 4, a: new Float64Array(out) };
+  return arRoadCache;
+}
+function arRot() { // 端末の x(右)・y(上)・z(手前)が、世界の 東・北・上 でどちらを向くか(W3C の式)
+  if (!arOri) return null;
+  const r = Math.PI / 180, cA = Math.cos(arOri.a * r), sA = Math.sin(arOri.a * r), cB = Math.cos(arOri.b * r), sB = Math.sin(arOri.b * r), cG = Math.cos(arOri.g * r), sG = Math.sin(arOri.g * r);
+  return {
+    x: [cA * cG - sA * sB * sG, cG * sA + cA * sB * sG, -cB * sG],
+    y: [-cB * sA, cA * cB, sB],
+    z: [cG * sA * sB + cA * sG, sA * sG - cA * cG * sB, cB * cG],
+  };
+}
+function arRoadDraw(xy) {
+  const cv = $('#arRoad'), W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const R = arRoadSegs();
+  if (!R.n) return { near: null, msg: '図面に作業道のレイヤーがありません(レイヤー名に「作業道」「路網」「道路」)' };
+  if (!xy) return { near: null, msg: '現在地を待っています' };
+  // いちばん近い作業道の点
+  const A = R.a, x0 = xy.Y, y0 = xy.X; let near = Infinity, nE = 0, nN = 0;
+  for (let k = 0; k < R.n; k++) {
+    const ax = A[4 * k] - x0, ay = A[4 * k + 1] - y0, bx = A[4 * k + 2] - x0, by = A[4 * k + 3] - y0;
+    const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+    const t = L2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / L2)) : 0;
+    const px = ax + t * dx, py = ay + t * dy, d = Math.hypot(px, py);
+    if (d < near) { near = d; nE = px; nN = py; }
+  }
+  const nearAz = (Math.atan2(nE, nN) * 180 / Math.PI + 360) % 360;
+  if (!arRoadOn) return { near, msg: `作業道まで ${fmtDist(near)}(🛣 で線を出す)` };
+  const M = arRot(), cam = arCamDir();
+  if (!M || !cam || cam.az == null) return { near, msg: !M ? 'スマホの向きが取れていません' : 'スマホを立てて、前に向けて構えてください' };
+  const tv = Math.tan(AR_VFOV / 2 * Math.PI / 180), th = tv * W / H, NEAR = 0.6;
+  const proj = (e, n) => { const u = -AR_EYE; return [e * M.x[0] + n * M.x[1] + u * M.x[2], e * M.y[0] + n * M.y[1] + u * M.y[2], -(e * M.z[0] + n * M.z[1] + u * M.z[2])]; };
+  const scr = p => [W / 2 + (p[0] / p[2]) / th * W / 2, H / 2 - (p[1] / p[2]) / tv * H / 2];
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  let drawn = 0;
+  for (let pass = 0; pass < 2; pass++) { // 1 回目は黒い縁、2 回目はオレンジ
+    g.beginPath();
+    for (let k = 0; k < R.n; k++) {
+      const ax = A[4 * k] - x0, ay = A[4 * k + 1] - y0, bx = A[4 * k + 2] - x0, by = A[4 * k + 3] - y0;
+      if (Math.hypot(ax, ay) > AR_ROAD_MAX && Math.hypot(bx, by) > AR_ROAD_MAX) continue;
+      let p = proj(ax, ay), q = proj(bx, by);
+      if (p[2] < NEAR && q[2] < NEAR) continue;
+      if (p[2] < NEAR || q[2] < NEAR) { // 手前の面で切る
+        const t = (NEAR - p[2]) / (q[2] - p[2]); const c = [p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1]), NEAR];
+        if (p[2] < NEAR) p = c; else q = c;
+      }
+      const s1 = scr(p), s2 = scr(q);
+      if (Math.max(s1[0], s2[0]) < -50 || Math.min(s1[0], s2[0]) > W + 50 || Math.max(s1[1], s2[1]) < -50 || Math.min(s1[1], s2[1]) > H + 50) continue;
+      g.moveTo(s1[0], s1[1]); g.lineTo(s2[0], s2[1]); if (pass) drawn++;
+    }
+    g.strokeStyle = pass ? 'rgba(255,106,0,.95)' : 'rgba(0,0,0,.55)'; g.lineWidth = pass ? 5 : 9; g.stroke();
+  }
+  const rel = ((nearAz - cam.az + 540) % 360) - 180;
+  const dir = Math.abs(rel) < 30 ? '前' : Math.abs(rel) > 150 ? '後ろ' : rel < 0 ? '左' : '右';
+  const msg = near < 1.5 ? '作業道の上(線の近く)にいます'
+    : `作業道まで ${fmtDist(near)}(${dir}${dir === '前' || dir === '後ろ' ? '' : 'の方'})。` + (drawn ? 'オレンジの線が作業道(地面は平らとして描くので、坂では上下にずれます)' : '線が見えないときは、スマホを回して探してね');
+  return { near, msg };
+}
+$('#arRoadBtn').addEventListener('click', () => { arRoadOn = !arRoadOn; localStorage.setItem('kn.arRoad', arRoadOn ? '1' : '0'); $('#arRoadBtn').classList.toggle('on', arRoadOn); });
+$('#btnArRoad').addEventListener('click', () => { showSheet(null); arRoadOn = true; localStorage.setItem('kn.arRoad', '1'); $('#btnCam').click(); });
+function arRoadRowSync() { const r = $('#arRoadRow'); if (r) r.hidden = !arRoadSegs().n; }
+setInterval(arRoadRowSync, 1500);
+window.__arTest = { set(o) { arOri = o; }, dir: () => arCamDir(), render: () => arRender(), ll: (X, Y) => xy2latlon(X, Y, zoneNo()), road: () => arRoadSegs().n, roadDraw: () => arRoadDraw(correctedXY()) };
 
 /* ============================================================
    現地合わせ: v0.1 と同じ式(ecp-sekisan packages/modules-3d/src/ar.ts の alignPoints を移植。
